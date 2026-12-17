@@ -22,6 +22,12 @@ def _run(name: str, *args: str) -> subprocess.CompletedProcess[bytes]:
     return result
 
 
+def extract_audio(path: Path, output: Path) -> None:
+    """Give Transcribe a lossless audio stream for QuickTime uploads."""
+    _run("ffmpeg", "-v", "error", "-n", "-i", str(path), "-map", "0:a:0",
+         "-ac", "1", "-c:a", "flac", str(output))
+
+
 def get_video_duration(video_path: str | Path) -> float:
     probe = _run(
         "ffprobe", "-v", "error", "-show_entries", "format=duration",

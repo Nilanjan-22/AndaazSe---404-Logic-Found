@@ -1,0 +1,334 @@
+{
+  "job_id": "demo-gajar-halwa",
+  "dish_name": "Gajar Ka Halwa",
+  "subtitle": "Dadi’s Winter Gajar Ka Halwa",
+  "servings_base": 4,
+  "total_time_min": 50,
+  "difficulty_for_first_timer": "Beginner-Friendly",
+  "video_s3_key": "uploads/demo-gajar-halwa.mp4",
+  "video_duration_sec": 150,
+  "transcript_summary": "Dadi slowly cooks grated red winter carrots in whole milk. She waits for the milk to disappear before adding sugar, then finishes with cardamom and slivered nuts.",
+  "detected_languages": [
+    "hi-IN",
+    "en-IN"
+  ],
+  "created_at_iso": "2026-12-17T08:30:00Z",
+  "ingredients": [
+    {
+      "name": "Red carrots",
+      "dadi_phrase": "aadha kilo laal gajar",
+      "calibrated_quantity": "500 g, grated",
+      "base_amount": 500,
+      "unit": "g",
+      "confidence": "high"
+    },
+    {
+      "name": "Desi ghee",
+      "dadi_phrase": "thoda sa desi ghee",
+      "calibrated_quantity": "1½ tbsp (22 ml)",
+      "base_amount": 1.5,
+      "unit": "tbsp",
+      "cue_id": "ghee",
+      "confidence": "high"
+    },
+    {
+      "name": "Whole milk",
+      "dadi_phrase": "aadha litre doodh",
+      "calibrated_quantity": "500 ml",
+      "base_amount": 500,
+      "unit": "ml",
+      "confidence": "high"
+    },
+    {
+      "name": "Sugar",
+      "dadi_phrase": "andaze se cheeni",
+      "calibrated_quantity": "½ cup (100 g)",
+      "base_amount": 100,
+      "unit": "g",
+      "cue_id": "sugar",
+      "confidence": "medium"
+    },
+    {
+      "name": "Ground green cardamom",
+      "dadi_phrase": "ek chutki elaichi",
+      "calibrated_quantity": "⅛ tsp",
+      "base_amount": 0.125,
+      "unit": "tsp",
+      "cue_id": "spice",
+      "confidence": "low"
+    },
+    {
+      "name": "Almonds and pistachios",
+      "dadi_phrase": "do chamach meve",
+      "calibrated_quantity": "2 tbsp, slivered",
+      "base_amount": 2,
+      "unit": "tbsp",
+      "confidence": "high"
+    }
+  ],
+  "cues": [
+    {
+      "cue_id": "ghee",
+      "category": "vague_quantity",
+      "timestamp_sec": 12,
+      "spoken_phrase_original": "Kadhai mein thoda sa desi ghee daal do",
+      "spoken_phrase_english": "Add a little desi ghee to the pan.",
+      "vague_term": "thoda sa",
+      "ingredient_or_target": "Desi ghee",
+      "visual_observation": "One heaped steel tablespoon melts into a thin film.",
+      "calibrated_value": "1½ tbsp (22 ml)",
+      "numeric_amount": 1.5,
+      "numeric_unit": "tbsp",
+      "confidence": "high",
+      "user_confirmed": false,
+      "frames": [
+        {
+          "offset_label": "before (-1.5s)",
+          "timestamp_sec": 10.5,
+          "s3_key": "frames/demo-gajar-halwa/ghee-0.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22115%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M105%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2270%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "exact (0.0s)",
+          "timestamp_sec": 12,
+          "s3_key": "frames/demo-gajar-halwa/ghee-1.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "after (+1.5s)",
+          "timestamp_sec": 13.5,
+          "s3_key": "frames/demo-gajar-halwa/ghee-2.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22109%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M157%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2290%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        }
+      ]
+    },
+    {
+      "cue_id": "color",
+      "category": "visual_doneness",
+      "timestamp_sec": 38,
+      "spoken_phrase_original": "Bhuno jab tak rang badal jaye",
+      "spoken_phrase_english": "Sauté until the colour changes.",
+      "vague_term": "rang badal jaye",
+      "ingredient_or_target": "Carrots",
+      "visual_observation": "The shreds soften and lose about a third of their volume.",
+      "calibrated_value": "Glossy, deep orange carrots",
+      "confidence": "high",
+      "user_confirmed": false,
+      "frames": [
+        {
+          "offset_label": "before (-1.5s)",
+          "timestamp_sec": 36.5,
+          "s3_key": "frames/demo-gajar-halwa/color-0.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22115%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M105%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2270%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "exact (0.0s)",
+          "timestamp_sec": 38,
+          "s3_key": "frames/demo-gajar-halwa/color-1.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "after (+1.5s)",
+          "timestamp_sec": 39.5,
+          "s3_key": "frames/demo-gajar-halwa/color-2.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22109%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M157%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2290%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        }
+      ]
+    },
+    {
+      "cue_id": "sugar",
+      "category": "vague_quantity",
+      "timestamp_sec": 96,
+      "spoken_phrase_original": "Ab andaze se cheeni daalo",
+      "spoken_phrase_english": "Now add sugar by feel.",
+      "vague_term": "andaze se",
+      "ingredient_or_target": "Sugar",
+      "visual_observation": "Dadi tips a half-filled steel katori into the reduced milk.",
+      "calibrated_value": "½ cup (100 g)",
+      "numeric_amount": 100,
+      "numeric_unit": "g",
+      "confidence": "medium",
+      "uncertainty_reason": "The bowl’s depth is partly hidden.",
+      "user_confirmed": false,
+      "frames": [
+        {
+          "offset_label": "before (-1.5s)",
+          "timestamp_sec": 94.5,
+          "s3_key": "frames/demo-gajar-halwa/sugar-0.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22115%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M105%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2270%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23fffdf9%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "exact (0.0s)",
+          "timestamp_sec": 96,
+          "s3_key": "frames/demo-gajar-halwa/sugar-1.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23fffdf9%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "after (+1.5s)",
+          "timestamp_sec": 97.5,
+          "s3_key": "frames/demo-gajar-halwa/sugar-2.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22109%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M157%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2290%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23fffdf9%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        }
+      ]
+    },
+    {
+      "cue_id": "spice",
+      "category": "vague_quantity",
+      "timestamp_sec": 115,
+      "spoken_phrase_original": "Bas ek chutki elaichi",
+      "spoken_phrase_english": "Just a pinch of cardamom.",
+      "vague_term": "ek chutki",
+      "ingredient_or_target": "Cardamom",
+      "visual_observation": "Two fingertips open above the pan behind a cloud of steam.",
+      "calibrated_value": "⅛ tsp",
+      "numeric_amount": 0.125,
+      "numeric_unit": "tsp",
+      "confidence": "low",
+      "uncertainty_reason": "Steam hides the pinch. Confirm the amount before adding.",
+      "user_confirmed": false,
+      "frames": [
+        {
+          "offset_label": "before (-1.5s)",
+          "timestamp_sec": 113.5,
+          "s3_key": "frames/demo-gajar-halwa/spice-0.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22115%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M105%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2270%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23858142%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "exact (0.0s)",
+          "timestamp_sec": 115,
+          "s3_key": "frames/demo-gajar-halwa/spice-1.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23858142%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "after (+1.5s)",
+          "timestamp_sec": 116.5,
+          "s3_key": "frames/demo-gajar-halwa/spice-2.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22109%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M157%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2290%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23858142%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        }
+      ]
+    },
+    {
+      "cue_id": "finish",
+      "category": "visual_doneness",
+      "timestamp_sec": 141,
+      "spoken_phrase_original": "Jab ghee chhod de, gas band kar do",
+      "spoken_phrase_english": "Turn off the heat when the ghee separates.",
+      "vague_term": "ghee chhod de",
+      "ingredient_or_target": "Halwa",
+      "visual_observation": "Tiny golden beads collect along the edge as the spoon clears a path.",
+      "calibrated_value": "Golden droplets at the edges",
+      "confidence": "high",
+      "user_confirmed": false,
+      "frames": [
+        {
+          "offset_label": "before (-1.5s)",
+          "timestamp_sec": 139.5,
+          "s3_key": "frames/demo-gajar-halwa/finish-0.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22115%22%20ry%3D%2250%22%20fill%3D%22%23b9421b%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M105%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22105%22%20cy%3D%2270%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "exact (0.0s)",
+          "timestamp_sec": 141,
+          "s3_key": "frames/demo-gajar-halwa/finish-1.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23b9421b%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        },
+        {
+          "offset_label": "after (+1.5s)",
+          "timestamp_sec": 142.5,
+          "s3_key": "frames/demo-gajar-halwa/finish-2.jpg",
+          "presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22109%22%20ry%3D%2250%22%20fill%3D%22%23b9421b%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M157%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22157%22%20cy%3D%2290%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "step_number": 1,
+      "title": "Soften the carrots",
+      "start_sec": 0,
+      "end_sec": 42,
+      "heat_level": "Medium",
+      "estimated_duration_min": 10,
+      "instruction": "Peel and grate the carrots. Melt the ghee in a heavy kadhai and stir in the carrots. Scrape the base as you stir.",
+      "dadi_tip": "Use the coarse side of the grater so each strand holds its shape.",
+      "linked_cue_ids": [
+        "ghee",
+        "color"
+      ],
+      "checkpoint": {
+        "label": "Ready for milk",
+        "timestamp_sec": 38,
+        "what_to_look_for": "Glossy strands have shrunk by a third.",
+        "what_to_smell_or_hear": "The raw smell gives way to sweetness.",
+        "rookie_mistake_warning": "Pale, stiff carrots need longer.",
+        "frame_s3_key": "frames/demo-gajar-halwa/color-1.jpg",
+        "frame_presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+      }
+    },
+    {
+      "step_number": 2,
+      "title": "Reduce the milk",
+      "start_sec": 42,
+      "end_sec": 90,
+      "heat_level": "Medium-Low",
+      "estimated_duration_min": 25,
+      "instruction": "Pour in the milk. Bring to a gentle simmer and stir often, folding the milk solids back in from the sides.",
+      "dadi_tip": "Run a flat spoon around the corners of the pan.",
+      "linked_cue_ids": [],
+      "checkpoint": {
+        "label": "Milk absorbed",
+        "timestamp_sec": 86,
+        "what_to_look_for": "A spoon trail stays clear for a second.",
+        "what_to_smell_or_hear": "Bubbling slows to soft pops.",
+        "rookie_mistake_warning": "Sugar added too early leaves a watery pudding.",
+        "frame_s3_key": "frames/demo-gajar-halwa/milk-1.jpg",
+        "frame_presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23efbe88%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+      }
+    },
+    {
+      "step_number": 3,
+      "title": "Sweeten and perfume",
+      "start_sec": 90,
+      "end_sec": 120,
+      "heat_level": "Medium-Low",
+      "estimated_duration_min": 10,
+      "instruction": "Stir in sugar and cook off the liquid it releases. Crush the cardamom seeds and stir in a pinch.",
+      "dadi_tip": "Taste a cooled spoonful before adding more sugar.",
+      "linked_cue_ids": [
+        "sugar",
+        "spice"
+      ],
+      "checkpoint": {
+        "label": "Syrup absorbed",
+        "timestamp_sec": 115,
+        "what_to_look_for": "The carrots gather into a soft mound.",
+        "what_to_smell_or_hear": "Cardamom rises above the milky aroma.",
+        "rookie_mistake_warning": "High heat can burn the syrup.",
+        "frame_s3_key": "frames/demo-gajar-halwa/spice-1.jpg",
+        "frame_presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23de612c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23858142%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+      }
+    },
+    {
+      "step_number": 4,
+      "title": "Finish with nuts",
+      "start_sec": 120,
+      "end_sec": 150,
+      "heat_level": "Low",
+      "estimated_duration_min": 5,
+      "instruction": "Fold slowly until ghee beads at the edges. Turn off the heat and scatter slivered almonds and pistachios on top.",
+      "dadi_tip": "Serve warm in small katoris.",
+      "linked_cue_ids": [
+        "finish"
+      ],
+      "checkpoint": {
+        "label": "Ghee separates",
+        "timestamp_sec": 141,
+        "what_to_look_for": "Tiny gold droplets ring the red halwa.",
+        "what_to_smell_or_hear": "Listen for a faint sizzle.",
+        "rookie_mistake_warning": "Stop before the strands become dry and chewy.",
+        "frame_s3_key": "frames/demo-gajar-halwa/finish-1.jpg",
+        "frame_presigned_url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%0A%20%20%20%20%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eddbc3%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22116%22%20rx%3D%22124%22%20ry%3D%2258%22%20fill%3D%22%2369412e%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22118%22%20ry%3D%2255%22%20fill%3D%22%23f6b747%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22160%22%20cy%3D%22106%22%20rx%3D%22112%22%20ry%3D%2250%22%20fill%3D%22%23b9421b%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M85%20100l28%2014m18%2012l24-9m35-32l21%2011m-2%2028l24-8m-83-33l20%2010%22%20stroke%3D%22%23ffac53%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M131%2072l96-80%22%20stroke%3D%22%23866047%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2272%22%20rx%3D%2231%22%20ry%3D%2219%22%20fill%3D%22%23583727%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22131%22%20cy%3D%2280%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffc65a%22%2F%3E%0A%20%20%3C%2Fsvg%3E"
+      }
+    }
+  ]
+}

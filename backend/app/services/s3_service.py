@@ -41,9 +41,24 @@ def upload_json(data: BaseModel | dict[str, Any] | list[Any], s3_key: str) -> st
 
 
 def download_json(s3_key: str) -> Any:
+    return download_version(s3_key)[0]
+
+
+def download_version(s3_key: str) -> tuple[Any, str]:
     response = _client().get_object(Bucket=settings.S3_BUCKET_NAME, Key=s3_key)
     with closing(response["Body"]) as body:
-        return json.load(body)
+        return json.load(body), response.get("ETag", "")
+
+
+def replace_json(data: BaseModel, s3_key: str, etag: str) -> None:
+    _client().put_object(
+        Bucket=settings.S3_BUCKET_NAME, Key=s3_key, IfMatch=etag,
+        Body=data.model_dump_json().encode("utf-8"), ContentType="application/json",
+    )
+
+
+def download_file(s3_key: str, path: Path) -> None:
+    _client().download_file(settings.S3_BUCKET_NAME, s3_key, str(path))
 
 
 def generate_presigned_url(s3_key: str) -> str:
