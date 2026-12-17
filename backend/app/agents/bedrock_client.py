@@ -8,7 +8,7 @@ from strands.models.gemini import GeminiModel
 
 from ..config import settings
 
-__all__ = ["Agent", "tool", "get_bedrock_model", "jpeg_block", "extract_json_payload"]
+__all__ = ["Agent", "tool", "get_model", "get_bedrock_model", "jpeg_block", "extract_json_payload"]
 
 
 def get_bedrock_model(*, fallback: bool = False) -> BedrockModel | GeminiModel:
@@ -23,6 +23,9 @@ def get_bedrock_model(*, fallback: bool = False) -> BedrockModel | GeminiModel:
 
     model_id = settings.BEDROCK_FALLBACK_MODEL_ID if fallback else settings.BEDROCK_MODEL_ID
     return BedrockModel(model_id=model_id, region_name=settings.BEDROCK_REGION, streaming=False)
+
+
+get_model = get_bedrock_model
 
 
 def jpeg_block(jpeg_bytes: bytes) -> dict[str, Any]:

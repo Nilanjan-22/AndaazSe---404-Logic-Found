@@ -2,8 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
+from .routers import jobs, recipes
 
 app = FastAPI(title="Andaaz Se")
+app.include_router(jobs.router)
+app.include_router(recipes.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,

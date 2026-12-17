@@ -1,6 +1,6 @@
 from enum import Enum
 from typing import Optional, List
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field, FiniteFloat
 
 
 class JobStage(str, Enum):
@@ -69,6 +69,26 @@ class AndaazCue(BaseModel):
     user_override_value: Optional[str] = None
     frames: List[KeyframeEvidence] = []
 
+    @property
+    def calibrated_unit(self) -> str | None:
+        return self.numeric_unit
+
+    @property
+    def visual_evidence_note(self) -> str:
+        return self.visual_observation
+
+    @property
+    def needs_user_confirmation(self) -> bool:
+        return not self.user_confirmed and self.confidence != ConfidenceLevel.HIGH
+
+    @property
+    def keyframe_evidence(self) -> list[KeyframeEvidence]:
+        return self.frames
+
+    @property
+    def user_overridden(self) -> bool:
+        return self.user_confirmed and self.user_override_value is not None
+
 
 class CalibratedIngredient(BaseModel):
     name: str
@@ -120,21 +140,42 @@ class RecipeArtifact(BaseModel):
     steps: List[RecipeStep]
     created_at_iso: str
 
+    @property
+    def title(self) -> str:
+        return self.dish_name
+
+    @property
+    def summary(self) -> str:
+        return self.transcript_summary
+
+    @property
+    def servings(self) -> int:
+        return self.servings_base
+
 
 class RecipeSummary(BaseModel):
     job_id: str
     dish_name: str
     subtitle: str
-    servings_base: int = 4
     total_time_min: int
-    difficulty_for_first_timer: str
-    video_duration_sec: float
     created_at_iso: str
 
 
 class CandidateCue(BaseModel):
-    timestamp_sec: float
+    cue_id: str = ""
+    timestamp_sec: FiniteFloat = Field(ge=0)
     category: CueCategory
-    vague_term: str
-    spoken_phrase_original: str
-    ingredient_or_target: str
+    vague_term: str = ""
+    spoken_phrase: str = Field(validation_alias=AliasChoices("spoken_phrase", "spoken_phrase_original"))
+    ingredient_or_target: str = ""
+    initial_estimate: str | None = None
+    context_window_sec: FiniteFloat = Field(default=10, gt=0, le=10)
+
+    @property
+    def spoken_phrase_original(self) -> str:
+        return self.spoken_phrase
+
+
+class AskResponse(BaseModel):
+    answer: str = Field(min_length=1)
+    referenced_timestamp_sec: FiniteFloat = Field(ge=0)
