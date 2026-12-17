@@ -5,21 +5,53 @@ import type {
   VisualCheckpoint,
 } from "@/types/recipe";
 
-function frame(target: string, phase: number) {
-  const x = 105 + phase * 26;
-  const color =
-    target === "milk" ? "#efbe88" : target === "finish" ? "#b9421b" : "#de612c";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
-    <rect width="320" height="180" fill="#eddbc3"/>
-    <ellipse cx="160" cy="116" rx="124" ry="58" fill="#69412e"/>
-    <ellipse cx="160" cy="106" rx="118" ry="55" fill="#f6b747"/>
-    <ellipse cx="160" cy="106" rx="${115 - phase * 3}" ry="50" fill="${color}"/>
-    <path d="M85 100l28 14m18 12l24-9m35-32l21 11m-2 28l24-8m-83-33l20 10" stroke="#ffac53" stroke-width="6" stroke-linecap="round"/>
-    <path d="M${x} 72l96-80" stroke="#866047" stroke-width="16"/>
-    <ellipse cx="${x}" cy="72" rx="31" ry="19" fill="#583727"/>
-    <ellipse cx="${x}" cy="${70 + phase * 10}" rx="21" ry="10" fill="${target === "sugar" ? "#fffdf9" : target === "spice" ? "#858142" : "#ffc65a"}"/>
-  </svg>`;
-  return "data:image/svg+xml," + encodeURIComponent(svg);
+export const kitchenScenes = [
+  "/kitchen-ghee.webp",
+  "/kitchen-milk.webp",
+  "/kitchen-sugar.webp",
+  "/kitchen-finish.webp",
+];
+
+// Each shot specifies the preview source, zoom and focal point in percent.
+type Shot = [src: string, zoom: number, x: number, y: number];
+const [ghee, milk, sugar, finish] = kitchenScenes;
+const shots: Record<string, Shot[]> = {
+  ghee: [
+    [ghee, 1.18, 30, 40],
+    [ghee, 1.85, 43, 70],
+    [ghee, 1.55, 56, 96],
+  ],
+  color: [
+    [ghee, 1.9, 92, 92],
+    [milk, 1.7, 60, 90],
+    [milk, 1.23, 40, 70],
+  ],
+  sugar: [
+    [sugar, 1.2, 20, 15],
+    [sugar, 1.7, 39, 45],
+    [sugar, 1.95, 48, 84],
+  ],
+  spice: [
+    [sugar, 1.8, 98, 90],
+    [finish, 1.75, 42, 74],
+    [finish, 1.32, 74, 45],
+  ],
+  finish: [
+    [finish, 1.6, 14, 46],
+    [finish, 1.9, 86, 65],
+    ["/halwa.png", 1.12, 44, 55],
+  ],
+};
+const checkpoints: Record<string, Shot> = {
+  color: [milk, 1.85, 32, 95],
+  milk: [milk, 1.35, 55, 58],
+  spice: [finish, 1.5, 58, 90],
+  finish: [finish, 1.25, 85, 50],
+};
+
+// A fragment keeps each crop identifiable without requesting another file.
+function frame([src, zoom, x, y]: Shot = ["/halwa.png", 1, 50, 50]) {
+  return `${src}#crop=${zoom},${x},${y}`;
 }
 
 function cue(data: Omit<AndaazCue, "frames" | "user_confirmed">): AndaazCue {
@@ -31,7 +63,7 @@ function cue(data: Omit<AndaazCue, "frames" | "user_confirmed">): AndaazCue {
         offset_label,
         timestamp_sec: data.timestamp_sec + (i - 1) * 1.5,
         s3_key: `frames/demo-gajar-halwa/${data.cue_id}-${i}.jpg`,
-        presigned_url: frame(data.cue_id, i),
+        presigned_url: frame(shots[data.cue_id]?.[i]),
       }),
     ),
   };
@@ -52,7 +84,7 @@ function checkpoint(
     what_to_smell_or_hear,
     rookie_mistake_warning,
     frame_s3_key: `frames/demo-gajar-halwa/${key}-1.jpg`,
-    frame_presigned_url: frame(key, 1),
+    frame_presigned_url: frame(checkpoints[key]),
   };
 }
 

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import PipelineStepper from "@/components/PipelineStepper";
+import PipelineStepper, { formatStage } from "@/components/PipelineStepper";
 import { getJobStatus, mockMode } from "@/lib/api";
 import type { JobStatusResponse } from "@/types/recipe";
 
@@ -80,7 +80,7 @@ function Job() {
       {status && (
         <>
           <div className="flex justify-between gap-2" role="status">
-            <strong>{status.stage.replaceAll("_", " ").toLowerCase()}</strong>
+            <strong>{formatStage(status.stage)}</strong>
             <span>{status.progress_percent}%</span>
           </div>
           <progress

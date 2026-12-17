@@ -18,7 +18,7 @@ import {
 import { listRecipes, mockMode, startDemo, uploadVideo } from "@/lib/api";
 import type { RecipeSummary } from "@/types/recipe";
 
-function Gallery() {
+function Gallery({ onUpload }: { onUpload: () => void }) {
   const [recipes, setRecipes] = useState<RecipeSummary[]>();
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
@@ -37,7 +37,7 @@ function Gallery() {
   }, [attempt]);
 
   return (
-    <section className="gallery">
+    <section id="recipes" className="gallery scroll-mt-24">
       <h2>
         <BookOpen />
         Decoded Family Recipes
@@ -57,8 +57,6 @@ function Gallery() {
         </p>
       ) : !recipes ? (
         <p>Loading recipes…</p>
-      ) : !recipes.length ? (
-        <p>Your first decoded recipe will appear here.</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {recipes.map((recipe) => (
@@ -72,14 +70,27 @@ function Gallery() {
               )}
               <div>
                 <h3>{recipe.dish_name}</h3>
-                <span className="flex items-center gap-2">
+                {recipe.cook_name && <span>By {recipe.cook_name}</span>}
+                <span className="flex flex-wrap items-center gap-x-2">
                   <Clock3 size={15} />
                   {recipe.total_time_min} min
+                  {recipe.cue_count != null && (
+                    <span>
+                      · {recipe.cue_count} decoded{" "}
+                      {recipe.cue_count === 1 ? "cue" : "cues"}
+                    </span>
+                  )}
                 </span>
               </div>
               <ArrowRight className="ml-auto" size={20} />
             </Link>
           ))}
+          <button type="button" className="upload-another" onClick={onUpload}>
+            <CloudUpload size={22} />
+            {recipes.length
+              ? "Upload another family recipe"
+              : "Upload your first family recipe"}
+          </button>
         </div>
       )}
     </section>
@@ -89,6 +100,7 @@ function Gallery() {
 export default function Home() {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const dropzone = useRef<HTMLDivElement>(null);
   const [video, setVideo] = useState<{ file: File; url: string }>();
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState<"upload" | "demo">();
@@ -169,6 +181,10 @@ export default function Home() {
           <h2>Upload a cooking video</h2>
           <div
             className={"drop " + (dragging ? "dragging" : "")}
+            ref={dropzone}
+            tabIndex={-1}
+            role="group"
+            aria-label="Cooking video upload"
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);
@@ -291,7 +307,22 @@ export default function Home() {
           </span>
         </button>
       </div>
-      <Gallery />
+      <Gallery
+        onUpload={() => {
+          const zone = dropzone.current;
+          if (!zone) return;
+          const browse =
+            zone.querySelector<HTMLButtonElement>(".browse:enabled");
+          (browse ?? zone).focus({ preventScroll: true });
+          zone.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+              .matches
+              ? "instant"
+              : "smooth",
+            block: "center",
+          });
+        }}
+      />
     </main>
   );
 }
