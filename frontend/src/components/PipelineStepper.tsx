@@ -1,6 +1,10 @@
 import { Check, LoaderCircle, CircleAlert } from "lucide-react";
 import type { JobStage, JobStatusResponse } from "@/types/recipe";
 
+export function formatStage(stage: JobStage) {
+  return stage[0] + stage.slice(1).replaceAll("_", " ").toLowerCase();
+}
+
 const stages = [
   ["UPLOADING", "Upload video", "Amazon S3"],
   ["TRANSCRIBING", "Transcribe Hinglish", "Amazon Transcribe hi-IN/en-IN"],

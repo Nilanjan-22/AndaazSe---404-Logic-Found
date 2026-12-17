@@ -2,20 +2,126 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { getRecipe, mockMode } from "@/lib/api";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { ArrowLeft, Clock3, Users, AudioLines } from "lucide-react";
+import { getRecipe, listRecipes, mockMode } from "@/lib/api";
+import { activeCue, type Seek } from "@/lib/recipeDisplay";
 import type { RecipeArtifact } from "@/types/recipe";
+import VideoPlayerSync from "@/components/VideoPlayerSync";
+import AndaazDecoderPanel from "@/components/AndaazDecoderPanel";
+import IngredientScaler from "@/components/IngredientScaler";
+import RecipeSteps from "@/components/RecipeSteps";
+import CookAlongDrawer from "@/components/CookAlongDrawer";
+import "./workspace.css";
 
-function Recipe() {
-  const { id } = useParams<{ id: string }>();
-  const [data, setData] = useState<RecipeArtifact>();
+function Workspace({
+  initial,
+  cook,
+}: {
+  initial: RecipeArtifact;
+  cook?: string | null;
+}) {
+  const [recipe, setRecipe] = useState(initial);
+  const [servings, setServings] = useState(recipe.servings_base);
+  const [time, setTime] = useState(0);
+  const player = useRef<Seek>(null);
+  const seek: Seek = (t) => player.current?.(t);
+  const { cues, steps } = recipe;
+  const current = steps.findLast((s) => s.start_sec <= time)?.step_number ?? 1;
+  const verified = cues.filter((c) => c.user_confirmed).length;
+  const uncertain = cues.filter(
+    (c) => c.confidence === "low" && !c.user_confirmed,
+  ).length;
+  return (
+    <>
+      <div className="recipe-head">
+        <div>
+          <h1>{recipe.dish_name}</h1>
+          <p>{cook ? "By " + cook : recipe.subtitle}</p>
+        </div>
+        <CookAlongDrawer recipe={recipe} seek={seek} current={current} />
+      </div>
+      <div className="summary-bar">
+        <span>
+          <Clock3 />
+          {recipe.total_time_min} min
+        </span>
+        <a href="#ingredients">
+          <Users />
+          Serves {servings}
+        </a>
+        <a href="#decoder">
+          <AudioLines />
+          {cues.length} decoded cues
+        </a>
+        {!!verified && (
+          <span className="text-cardamom">{verified} verified by you</span>
+        )}
+        {!!uncertain && (
+          <span className="text-terracotta">{uncertain} to confirm</span>
+        )}
+        <a href="#steps" className="text-link">
+          {steps.length} steps ↓
+        </a>
+      </div>
+      <div className="workspace-grid">
+        <VideoPlayerSync
+          recipe={recipe}
+          ref={player}
+          time={time}
+          onTime={setTime}
+        />
+        <div className="recipe-sections">
+          <AndaazDecoderPanel
+            id={recipe.job_id}
+            cues={cues}
+            active={activeCue(cues, time)}
+            seek={seek}
+            update={(updated) =>
+              setRecipe((old) => ({
+                ...old,
+                cues: old.cues.map((c) =>
+                  c.cue_id === updated.cue_id ? updated : c,
+                ),
+              }))
+            }
+          />
+          <IngredientScaler
+            recipe={recipe}
+            servings={servings}
+            change={setServings}
+            seek={seek}
+          />
+          <RecipeSteps steps={steps} seek={seek} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function LoadRecipe({ id }: { id: string }) {
+  const [recipe, setRecipe] = useState<RecipeArtifact>();
+  const [cook, setCook] = useState<string | null | undefined>(
+    mockMode ? "Dadi" : undefined,
+  );
   const [error, setError] = useState("");
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let active = true;
+    // Cook attribution is optional and lives on the gallery summary.
+    if (!mockMode) {
+      listRecipes()
+        .then((items) => {
+          if (active)
+            setCook(items.find((item) => item.job_id === id)?.cook_name);
+        })
+        .catch(() => {
+          /* The recipe subtitle remains available. */
+        });
+    }
     getRecipe(id)
-      .then((recipe) => {
-        if (active) setData(recipe);
+      .then((result) => {
+        if (active) setRecipe(result);
       })
       .catch((err) => {
         if (active) setError(err.message);
@@ -24,14 +130,14 @@ function Recipe() {
       active = false;
     };
   }, [id, attempt]);
-
   return (
-    <main className="sheet">
-      <Link href="/" className="text-link">
-        ← Back to kitchen
+    <main className="wrap workspace">
+      <Link href="/#recipes" className="inline-action">
+        <ArrowLeft size={16} />
+        Back to recipes
       </Link>
       {error ? (
-        <p className="error" role="alert">
+        <div className="error mt-6" role="alert">
           {error}{" "}
           <button
             className="text-link"
@@ -42,70 +148,22 @@ function Recipe() {
           >
             Retry
           </button>
-        </p>
-      ) : data?.job_id !== id ? (
-        <p>Loading recipe…</p>
+        </div>
+      ) : recipe ? (
+        <Workspace initial={recipe} cook={cook} />
       ) : (
-        <>
-          {mockMode && <div className="eyebrow mt-6">Sample recipe</div>}
-          <h1>{data.dish_name}</h1>
-          <p>{data.transcript_summary}</p>
-          <p className="my-5 font-semibold">
-            {data.ingredients.length} calibrated ingredients ·{" "}
-            {data.total_time_min} min · Serves {data.servings_base}
-          </p>
-          <section className="panel">
-            <h2>Andaaz Decoder</h2>
-            {data.cues.map((cue) => (
-              <details key={cue.cue_id} className="border-t border-border py-4">
-                <summary>
-                  <span className="font-semibold">
-                    “{cue.spoken_phrase_original}”
-                  </span>
-                  <span className="mt-2 flex flex-wrap items-center gap-3">
-                    {cue.user_override_value || cue.calibrated_value}
-                    <span className={"tag " + cue.confidence}>
-                      {cue.confidence === "low"
-                        ? "Needs confirmation"
-                        : cue.confidence + " confidence"}
-                    </span>
-                  </span>
-                </summary>
-                <p className="mt-3">
-                  {cue.visual_observation} {cue.uncertainty_reason}
-                </p>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {cue.frames.map(
-                    (frame) =>
-                      frame.presigned_url && (
-                        <figure key={frame.s3_key}>
-                          {/* Presigned URLs expire and SVG mock frames are already inline. */}
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            className="w-full rounded-lg"
-                            src={frame.presigned_url}
-                            alt={
-                              cue.ingredient_or_target +
-                              " " +
-                              frame.offset_label
-                            }
-                          />
-                          <figcaption className="text-xs">
-                            {frame.offset_label}
-                          </figcaption>
-                        </figure>
-                      ),
-                  )}
-                </div>
-              </details>
-            ))}
-          </section>
-        </>
+        <p className="my-8" role="status">
+          Loading recipe…
+        </p>
       )}
     </main>
   );
 }
 
+function Recipe() {
+  const { id } = useParams<{ id: string }>();
+  return <LoadRecipe key={id} id={id} />;
+}
 export default function RecipePage() {
   return (
     <Suspense fallback={<main className="sheet">Opening recipe…</main>}>

@@ -114,7 +114,7 @@ export interface RecipeArtifact {
 export type RecipeSummary = Pick<
   RecipeArtifact,
   "job_id" | "dish_name" | "subtitle" | "total_time_min" | "created_at_iso"
->;
+> & { cook_name?: string | null; cue_count?: number | null };
 
 export interface AskResponse {
   answer: string;

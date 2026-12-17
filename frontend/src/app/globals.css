@@ -313,6 +313,28 @@ input::placeholder {
 .recipe-link:hover {
   border-color: var(--terracotta);
 }
+.upload-another {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100px;
+  padding: 20px;
+  border: 1.5px dashed #d9bca4;
+  border-radius: 22px;
+  color: #92503a;
+  font-weight: 600;
+}
+.upload-another:hover,
+.upload-another:focus-visible {
+  background: var(--cream);
+  border-color: var(--terracotta);
+}
+.drop:focus-within,
+.drop:focus {
+  outline: 2px solid var(--saffron);
+  outline-offset: 3px;
+}
 .recipe-link img {
   border-radius: 13px;
   width: 85px;

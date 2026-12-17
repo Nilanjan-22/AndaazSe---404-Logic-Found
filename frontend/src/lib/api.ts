@@ -129,7 +129,17 @@ export async function getJobStatus(id: string): Promise<JobStatusResponse> {
 export async function listRecipes(): Promise<RecipeSummary[]> {
   if (!mockMode) return request("/recipes");
   const { job_id, dish_name, subtitle, total_time_min, created_at_iso } = halwa;
-  return [{ job_id, dish_name, subtitle, total_time_min, created_at_iso }];
+  return [
+    {
+      job_id,
+      dish_name,
+      subtitle,
+      total_time_min,
+      created_at_iso,
+      cook_name: "Dadi",
+      cue_count: halwa.cues.length,
+    },
+  ];
 }
 
 export async function getRecipe(id: string): Promise<RecipeArtifact> {
@@ -137,7 +147,14 @@ export async function getRecipe(id: string): Promise<RecipeArtifact> {
   return {
     ...halwa,
     job_id: id,
-    cues: halwa.cues.map((c) => overrides.get(id + "/" + c.cue_id) ?? c),
+    cues: halwa.cues.map((c) => {
+      const key = id + "/" + c.cue_id;
+      const value = readLocal("override/" + key);
+      return (
+        overrides.get(key) ??
+        (value ? { ...c, user_confirmed: true, user_override_value: value } : c)
+      );
+    }),
   };
 }
 
@@ -161,6 +178,7 @@ export async function overrideCue(
     user_confirmed: confirmed,
   };
   overrides.set(id + "/" + cueId, updated);
+  saveLocal("override/" + id + "/" + cueId, confirmed ? override_value : "");
   return updated;
 }
 
@@ -172,14 +190,90 @@ export async function askCookAlong(
   if (!mockMode)
     return request(`/recipes/${encode(id)}/ask`, { question, current_step });
   const recipe = await getRecipe(id);
-  const cue = recipe.cues.find((c) =>
-    question.toLowerCase().includes(c.ingredient_or_target.toLowerCase()),
-  );
   const step = recipe.steps[current_step - 1] ?? recipe.steps[0];
-  return cue
-    ? {
-        answer: cue.user_override_value || cue.calibrated_value,
-        referenced_timestamp_sec: cue.timestamp_sec,
-      }
-    : { answer: step.instruction, referenced_timestamp_sec: step.start_sec };
+  const q = question.toLowerCase();
+  const [ghee, color, sugar, spice, finish] = recipe.cues;
+  const reply = (answer: string, referenced_timestamp_sec: number) => ({
+    answer,
+    referenced_timestamp_sec,
+  });
+  const value = (cue: AndaazCue) =>
+    cue.user_override_value || cue.calibrated_value;
+  if (/jaggery|\bgur\b/.test(q))
+    return reply(
+      "Dadi uses sugar here. For jaggery, wait until the milk has completely reduced. Lower the heat and fold in grated jaggery a little at a time, tasting as you go. Adding it to liquid milk can cause curdling.",
+      sugar.timestamp_sec,
+    );
+  if (/watery|runny|wet|liquid/.test(q)) {
+    if (current_step >= 3)
+      return reply(
+        "Sugar draws water out of the carrots. Stir uncovered over medium-low heat until the syrup disappears and the halwa gathers into a soft mound.",
+        spice.timestamp_sec,
+      );
+    return reply(
+      "Keep the pan uncovered over medium-low heat. Scrape the bottom often. Wait until a spoon leaves a clear trail for a second before adding sugar.",
+      recipe.steps[1].checkpoint!.timestamp_sec,
+    );
+  }
+  if (/separat|chhod|done|ready|finish/.test(q))
+    return reply(
+      "Look for " +
+        value(finish).toLowerCase() +
+        ". Draw the spoon through the centre. When the path stays clear and you hear a gentle sizzle, turn off the heat while the strands are still soft.",
+      finish.timestamp_sec,
+    );
+  if (/sugar|cheeni/.test(q)) {
+    const people =
+      Number(q.match(/(\d+)\s*(people|servings|portions)/)?.[1]) ||
+      recipe.servings_base;
+    const amount = sugar.user_override_value
+      ? value(sugar) + " for four"
+      : (100 * people) / recipe.servings_base + " g for " + people;
+    return reply(
+      "Use " +
+        amount +
+        ". Add only after the milk reduces, then taste a cooled spoonful before sweetening further.",
+      sugar.timestamp_sec,
+    );
+  }
+  if (/ghee/.test(q))
+    return reply(
+      "Melt " +
+        value(ghee) +
+        " in the kadhai. Tilt the pan to coat the base before adding carrots.",
+      ghee.timestamp_sec,
+    );
+  if (/elaichi|cardamom/.test(q))
+    return reply(
+      "Start with " +
+        value(spice) +
+        " of freshly ground cardamom when the syrup has cooked off. Taste before adding more.",
+      spice.timestamp_sec,
+    );
+  if (/carrot|gajar|colour|color/.test(q))
+    return reply(
+      value(color) +
+        " are ready for milk. The strands should soften and shrink by about a third.",
+      color.timestamp_sec,
+    );
+  return reply(
+    step.instruction + " " + (step.checkpoint?.what_to_look_for ?? ""),
+    step.checkpoint?.timestamp_sec ?? step.start_sec,
+  );
+}
+
+// Storage may be unavailable in private browsing. Keep session edits usable.
+export function readLocal(key: string) {
+  try {
+    return localStorage.getItem("andaaz/" + key) ?? "";
+  } catch {
+    return "";
+  }
+}
+export function saveLocal(key: string, value: string) {
+  try {
+    localStorage.setItem("andaaz/" + key, value);
+  } catch {
+    /* Session state is still available. */
+  }
 }
