@@ -506,10 +506,13 @@
   margin-top: 12px;
   width: fit-content;
 }
-.question {
+.drawer .question {
   margin-left: auto;
   background: var(--terracotta);
-  color: white;
+  color: #FFFDF9;
+}
+.drawer .question small {
+  color: inherit;
 }
 .answer {
   background: #f6ebdd;

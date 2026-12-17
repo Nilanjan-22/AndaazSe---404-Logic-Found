@@ -1,16 +1,21 @@
 import asyncio
+import logging
 import re
 from fractions import Fraction
+from time import monotonic
 
 from botocore.exceptions import ClientError
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..agents.cook_along_agent import CookAlongAgent
+from ..config import settings
 from ..models.schemas import AndaazCue, AskResponse, ConfidenceLevel, RecipeArtifact, RecipeSummary
 from ..services import dynamo_service as db, recipe_store, s3_service as s3
 
 router = APIRouter(prefix="/api/recipes")
+logger = logging.getLogger("uvicorn.error.cook_along")
+ASK_TIMEOUT_SECONDS = 35
 
 
 class OverrideRequest(BaseModel):
@@ -87,7 +92,20 @@ async def ask(job_id: str, body: AskRequest) -> AskResponse:
     recipe, _, _ = await asyncio.to_thread(_load, job_id)
     if not any(s.step_number == body.current_step for s in recipe.steps):
         raise HTTPException(422, "Choose an existing recipe step.")
+    started = monotonic()
+    logger.info("Cook-Along started job=%s step=%s provider=%s", job_id, body.current_step, settings.MODEL_PROVIDER)
     try:
-        return await CookAlongAgent().ask(recipe, body.question, body.current_step, recipe.transcript_segments)
+        # Bound the HTTP wait even if provider setup blocks the worker's event loop.
+        async with asyncio.timeout(ASK_TIMEOUT_SECONDS):
+            answer = await asyncio.to_thread(
+                CookAlongAgent().ask_sync, recipe, body.question, body.current_step,
+                recipe.transcript_segments, ASK_TIMEOUT_SECONDS,
+            )
+    except TimeoutError as exc:
+        logger.exception("Cook-Along timed out job=%s elapsed=%.2fs", job_id, monotonic() - started)
+        raise HTTPException(504, "Cook-Along took too long to answer. Please try again.") from exc
     except Exception as exc:
-        raise HTTPException(502, "Cook-along could not answer. Check model access and retry.") from exc
+        logger.exception("Cook-Along model failed job=%s elapsed=%.2fs", job_id, monotonic() - started)
+        raise HTTPException(502, "Cook-Along could not get a model response. Please try again.") from exc
+    logger.info("Cook-Along completed job=%s elapsed=%.2fs", job_id, monotonic() - started)
+    return answer

@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 from pydantic import BaseModel, Field, FiniteFloat
@@ -16,6 +17,15 @@ class AnswerDraft(BaseModel):
 
 
 class CookAlongAgent:
+    def ask_sync(
+        self, recipe: RecipeArtifact, question: str, current_step: int,
+        segments: list[TranscriptSegment], timeout_sec: float,
+    ) -> AskResponse:
+        """Run Strands on a worker loop and cancel cooperative provider calls on timeout."""
+        return asyncio.run(asyncio.wait_for(
+            self.ask(recipe, question, current_step, segments), timeout=timeout_sec,
+        ))
+
     async def ask(
         self, recipe: RecipeArtifact, question: str, current_step: int,
         segments: list[TranscriptSegment] | None = None,
@@ -43,10 +53,15 @@ class CookAlongAgent:
             model=get_model(), tools=[get_step_details, search_transcript_and_cues],
             callback_handler=None,
             system_prompt=(
-                "Help a beginner with the current recipe. Use only supplied facts or the recipe "
-                "tools. Prefer confirmed user_override_value over estimates. Say when unsure. "
-                "Give a short practical answer and cite the most relevant supplied video timestamp "
-                "in seconds. If no other evidence fits, use the current step start."
+                "Help a beginner with the current recipe. Start the answer with what the recipe "
+                "specifies and its video timestamp (MM:SS). Ground this opening in the supplied "
+                "recipe or recipe tools. Prefer confirmed user_override_value over estimates. "
+                "Set referenced_timestamp_sec to the same source timestamp in seconds. Use the "
+                "current step start if no more relevant timestamp fits. "
+                "If the user asks for a substitution or fix the video does not cover, explicitly "
+                "say it isn't in the original recipe. Then start a new line with 'General guidance' "
+                "and give one concise, practical Indian cooking tip. Never attribute that tip "
+                "to the video or attach a timestamp to it. Say when unsure."
             ),
         )
         result = await generate(agent, AnswerDraft, {

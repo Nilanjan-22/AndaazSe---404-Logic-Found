@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from contextlib import ExitStack
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -13,6 +14,7 @@ from strands import Agent
 from backend.app.config import settings
 from backend.app.main import app
 from backend.app.models.schemas import JobStage, JobStatusResponse, RecipeSummary, StageLog
+from backend.app.routers import recipes
 from backend.app.services import dynamo_service as db, s3_service as s3, transcribe_service as speech
 
 
@@ -115,6 +117,38 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(answer.json(), {"answer": "Use 2 tbsp.", "referenced_timestamp_sec": 12})
         self.assertEqual(client.get("/api/jobs/missing/status").status_code, 404)
         self.assertEqual(client.patch(url + "/cues/ghee", json={"value": "bad"}).status_code, 422)
+
+    def test_ask_provider_failure(self):
+        job = self.client.post("/api/jobs/demo").json()
+        with patch.object(Agent, "invoke_async", side_effect=RuntimeError("private provider detail")), \
+                self.assertLogs(recipes.logger, level="INFO") as logs:
+            result = self.client.post(f"/api/recipes/{job['job_id']}/ask",
+                                      json={"question": "How much ghee?", "current_step": 1})
+        self.assertEqual(result.status_code, 502)
+        self.assertIn("Cook-Along", result.json()["detail"])
+        self.assertNotIn("private provider detail", result.text)
+        self.assertIn("started", logs.output[0])
+        self.assertIn("model failed", logs.output[-1])
+
+    def test_ask_timeout_while_provider_blocks(self):
+        job = self.client.post("/api/jobs/demo").json()
+        release = Event()
+
+        async def blocked(*args):
+            # Simulate a synchronous SDK operation inside an async provider.
+            release.wait(2)
+            return '{"answer":"Ready","referenced_timestamp_sec":12}'
+
+        with patch.object(recipes, "ASK_TIMEOUT_SECONDS", 0.1), \
+                patch.object(recipes.CookAlongAgent, "ask", blocked), \
+                self.assertLogs(recipes.logger, level="ERROR"):
+            try:
+                result = self.client.post(f"/api/recipes/{job['job_id']}/ask",
+                                          json={"question": "Ready?", "current_step": 1})
+                self.assertEqual(result.status_code, 504)
+                self.assertIn("too long", result.json()["detail"])
+            finally:
+                release.set()
 
     def test_pipeline(self):
         path = self.folder / "test clip.mp4"

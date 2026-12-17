@@ -32,14 +32,19 @@ async function request<T>(
   path: string,
   body?: object,
   method = body ? "POST" : "GET",
+  timeoutMs = 30_000,
 ): Promise<T> {
+  const signal = AbortSignal.timeout(timeoutMs);
   const res = await fetch(base + "/api" + path, {
     method,
     cache: "no-store",
-    signal: AbortSignal.timeout(30000),
+    signal,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   }).catch(() => {
+    if (signal.aborted) {
+      throw new Error("The request timed out. Please try again.");
+    }
     throw new Error(
       "Couldn’t reach the recipe service. Check your connection and try again.",
     );
@@ -188,7 +193,12 @@ export async function askCookAlong(
   current_step: number,
 ): Promise<AskResponse> {
   if (!mockMode)
-    return request(`/recipes/${encode(id)}/ask`, { question, current_step });
+    return request(
+      `/recipes/${encode(id)}/ask`,
+      { question, current_step },
+      "POST",
+      45_000,
+    );
   const recipe = await getRecipe(id);
   const step = recipe.steps[current_step - 1] ?? recipe.steps[0];
   const q = question.toLowerCase();
