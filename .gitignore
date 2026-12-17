@@ -152,7 +152,8 @@ activemq-data/
 # Environments
 .env
 .envrc
-.venv
+.venv/
+.env.local
 env/
 venv/
 ENV/
@@ -221,3 +222,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend and local media
+node_modules/
+.next/
+tmp_media/
+*.mp4
+*.mov
+*.avi
+.DS_Store
