@@ -1,3 +1,5 @@
+from typing import Literal
+
 from dotenv import load_dotenv
 from pydantic import Field
 from pydantic_settings import BaseSettings
@@ -10,6 +12,9 @@ class Settings(BaseSettings):
     BEDROCK_REGION: str = "us-east-1"
     S3_BUCKET_NAME: str = "andaaz-se-media-sn24-2026"
     DDB_TABLE_NAME: str = "AndaazSeJobs"
+    MODEL_PROVIDER: Literal["bedrock", "gemini"] = "bedrock"
+    GEMINI_API_KEY: str = Field(default="", repr=False)
+    GEMINI_MODEL_ID: str = "gemini-2.5-flash"
     BEDROCK_MODEL_ID: str = "amazon.nova-pro-v1:0"
     BEDROCK_FALLBACK_MODEL_ID: str = "amazon.nova-lite-v1:0"
     MAX_CUES: int = Field(default=12, ge=1, le=12)

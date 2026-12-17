@@ -39,7 +39,7 @@ def check_transcribe() -> str:
     return "ListTranscriptionJobs succeeded"
 
 
-def check_bedrock() -> str:
+def check_model() -> str:
     agent = Agent(model=get_bedrock_model(), callback_handler=None)
     reply = str(agent("Reply with only OK.")).strip()
     if not reply:
@@ -49,6 +49,11 @@ def check_bedrock() -> str:
 
 def main() -> int:
     region = settings.AWS_REGION
+    model = (
+        settings.GEMINI_MODEL_ID
+        if settings.MODEL_PROVIDER == "gemini"
+        else f"{settings.BEDROCK_MODEL_ID} ({settings.BEDROCK_REGION})"
+    )
     checks: list[tuple[str, Callable[[], object]]] = [
         ("ffmpeg", lambda: check_binary("ffmpeg")),
         ("ffprobe", lambda: check_binary("ffprobe")),
@@ -56,7 +61,7 @@ def main() -> int:
         (f"S3 {settings.S3_BUCKET_NAME} ({region})", check_bucket),
         (f"DynamoDB {settings.DDB_TABLE_NAME} ({region})", check_table),
         (f"Transcribe ({region})", check_transcribe),
-        (f"Bedrock {settings.BEDROCK_MODEL_ID} ({settings.BEDROCK_REGION})", check_bedrock),
+        (f"Strands {settings.MODEL_PROVIDER} {model}", check_model),
     ]
     failed = False
     for name, check in checks:
