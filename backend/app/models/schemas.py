@@ -1,6 +1,15 @@
 from enum import Enum
 from typing import Optional, List
-from pydantic import AliasChoices, BaseModel, Field, FiniteFloat
+from pydantic import AliasChoices, BaseModel, Field, FiniteFloat, computed_field, model_validator
+from typing_extensions import NotRequired, TypedDict
+
+
+class TranscriptSegment(TypedDict):
+    start: float
+    end: float
+    text: str
+    original_text: NotRequired[str | None]
+    translated_text: NotRequired[str | None]
 
 
 class JobStage(str, Enum):
@@ -39,9 +48,13 @@ class ConfidenceLevel(str, Enum):
 
 
 class CueCategory(str, Enum):
-    VAGUE_QUANTITY = "vague_quantity"       # e.g., "thoda sa ghee", "ek chutki"
+    QUANTITY = "quantity"
     VISUAL_DONENESS = "visual_doneness"     # e.g., "rang badal jaye", "ghee chhod de"
     TECHNIQUE_GESTURE = "technique_gesture" # e.g., "halke haath se chalao", flame level
+
+    @classmethod
+    def _missing_(cls, value: object):
+        return cls.QUANTITY if value == "vague_quantity" else None
 
 
 class KeyframeEvidence(BaseModel):
@@ -51,23 +64,50 @@ class KeyframeEvidence(BaseModel):
     presigned_url: Optional[str] = None
 
 
-class AndaazCue(BaseModel):
-    cue_id: str
+class TargetedCue(BaseModel):
     category: CueCategory
+    target_ingredient: str | None = None
+    ingredient_or_target: str = ""
+
+    @model_validator(mode="after")
+    def resolve_target(self) -> "TargetedCue":
+        if self.target_ingredient or self.category == CueCategory.QUANTITY:
+            self.category = CueCategory.QUANTITY
+            target = (self.target_ingredient or self.ingredient_or_target).strip()
+            if not target:
+                raise ValueError("Quantity cues require a target ingredient")
+            self.target_ingredient = self.ingredient_or_target = target
+        return self
+
+
+class AndaazCue(TargetedCue):
+    cue_id: str
     timestamp_sec: float
     spoken_phrase_original: str       # e.g., "Ab ismein thoda sa desi ghee daal do"
     spoken_phrase_english: str        # e.g., "Now add a little bit of desi ghee"
     vague_term: str                   # e.g., "thoda sa"
-    ingredient_or_target: str         # e.g., "Desi Ghee"
     visual_observation: str           # e.g., "Cook scoops one heaped steel tablespoon from jar"
     calibrated_value: str             # e.g., "1.5 tbsp (22 ml)" or "Deep glossy amber, moisture evaporated"
     numeric_amount: Optional[float] = None
     numeric_unit: Optional[str] = None
     confidence: ConfidenceLevel
     uncertainty_reason: Optional[str] = None
-    user_confirmed: bool = False
+    user_confirmed: bool = Field(default=False, validation_alias=AliasChoices("user_confirmed", "user_verified"))
     user_override_value: Optional[str] = None
     frames: List[KeyframeEvidence] = []
+
+    @model_validator(mode="after")
+    def migrate_measured_cue(self) -> "AndaazCue":
+        # Older artifacts sometimes classified a numeric ingredient measure as a state.
+        if self.numeric_amount is not None and self.numeric_unit and self.ingredient_or_target:
+            self.category = CueCategory.QUANTITY
+            self.target_ingredient = self.ingredient_or_target
+        return self
+
+    @computed_field
+    @property
+    def user_verified(self) -> bool:
+        return self.user_confirmed
 
     @property
     def calibrated_unit(self) -> str | None:
@@ -77,6 +117,7 @@ class AndaazCue(BaseModel):
     def visual_evidence_note(self) -> str:
         return self.visual_observation
 
+    @computed_field
     @property
     def needs_user_confirmation(self) -> bool:
         return not self.user_confirmed and self.confidence != ConfidenceLevel.HIGH
@@ -93,11 +134,22 @@ class AndaazCue(BaseModel):
 class CalibratedIngredient(BaseModel):
     name: str
     dadi_phrase: str                  # e.g., "andaaze se cheeni"
-    calibrated_quantity: str          # e.g., "3/4 cup (150 g)"
-    base_amount: Optional[float] = None
+    calibrated_quantity: str = Field(validation_alias=AliasChoices("calibrated_quantity", "display_quantity"))
+    base_amount: Optional[float] = Field(default=None, validation_alias=AliasChoices("base_amount", "quantity"))
     unit: Optional[str] = None
     cue_id: Optional[str] = None      # Links back to AndaazCue for instant jump
     confidence: ConfidenceLevel
+
+    @computed_field
+    @property
+    def display_quantity(self) -> str:
+        return self.calibrated_quantity
+
+    @computed_field
+    @property
+    def quantity(self) -> float | None:
+        """Numeric quantity, serialized as base_amount for the existing recipe scaler."""
+        return self.base_amount
 
 
 class VisualCheckpoint(BaseModel):
@@ -134,6 +186,7 @@ class RecipeArtifact(BaseModel):
     video_presigned_url: Optional[str] = None
     video_duration_sec: float
     transcript_summary: str
+    transcript: list[TranscriptSegment] = Field(default_factory=list)
     detected_languages: List[str]     # e.g., ["hi-IN", "en-IN"]
     ingredients: List[CalibratedIngredient]
     cues: List[AndaazCue]
@@ -161,13 +214,12 @@ class RecipeSummary(BaseModel):
     created_at_iso: str
 
 
-class CandidateCue(BaseModel):
+class CandidateCue(TargetedCue):
     cue_id: str = ""
     timestamp_sec: FiniteFloat = Field(ge=0)
-    category: CueCategory
     vague_term: str = ""
     spoken_phrase: str = Field(validation_alias=AliasChoices("spoken_phrase", "spoken_phrase_original"))
-    ingredient_or_target: str = ""
+    wide_burst: bool = Field(default=False, exclude=True)
     initial_estimate: str | None = None
     context_window_sec: FiniteFloat = Field(default=10, gt=0, le=10)
 

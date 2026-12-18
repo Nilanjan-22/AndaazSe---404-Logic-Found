@@ -2,18 +2,11 @@ import time
 from functools import lru_cache
 from typing import Any
 
-from typing_extensions import TypedDict
-
 import boto3
 
 from ..config import settings
+from ..models.schemas import TranscriptSegment
 from .s3_service import download_json
-
-
-class TranscriptSegment(TypedDict):
-    start: float
-    end: float
-    text: str
 
 
 @lru_cache
@@ -50,6 +43,19 @@ def wait_for_completion(
             raise RuntimeError(f"{job_name} failed: {job.get('FailureReason', 'unknown reason')}")
         time.sleep(max(0, min(poll_sec, deadline - time.monotonic())))
     raise TimeoutError(f"{job_name} did not complete within {timeout_sec}s")
+
+
+def source_segments(
+    transcript_json: dict[str, Any], grouped: list[TranscriptSegment],
+) -> list[TranscriptSegment]:
+    """Preserve Transcribe segment strings, including their punctuation and spacing."""
+    rows = transcript_json.get("results", transcript_json).get("audio_segments") or []
+    if not rows or not all(row.get("transcript") and "start_time" in row and "end_time" in row for row in rows):
+        return grouped
+    return [
+        TranscriptSegment(start=float(row["start_time"]), end=float(row["end_time"]), text=row["transcript"])
+        for row in rows
+    ]
 
 
 def parse_transcript_segments(

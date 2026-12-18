@@ -11,7 +11,7 @@ import { ChevronDown, Pause, Play, AudioLines } from "lucide-react";
 import { mockMode } from "@/lib/api";
 import { kitchenScenes } from "@/lib/mockData";
 import { activeCue, clock, confidence, type Seek } from "@/lib/recipeDisplay";
-import type { RecipeArtifact } from "@/types/recipe";
+import type { RecipeArtifact, TranscriptSegment } from "@/types/recipe";
 import Frame from "./Frame";
 
 export default function VideoPlayerSync({
@@ -30,6 +30,7 @@ export default function VideoPlayerSync({
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [mode, setMode] = useState<"Translated" | "Original" | "Both">("Translated");
   const {
     cues,
     video_presigned_url: url,
@@ -38,14 +39,15 @@ export default function VideoPlayerSync({
   const simulate = mockMode && (!url || failed);
   const active = activeCue(cues, time);
   const near = cues.find((c) => Math.abs(c.timestamp_sec - time) <= 2);
-  const still =
-    near?.frames[
-      time < near.timestamp_sec - 0.75
-        ? 0
-        : time > near.timestamp_sec + 0.75
-          ? 2
-          : 1
-    ];
+  const still = near?.frames.toSorted((a, b) =>
+    Math.abs(a.timestamp_sec - time) - Math.abs(b.timestamp_sec - time)
+  )[0];
+  const lines: TranscriptSegment[] = recipe.transcript?.length
+    ? recipe.transcript
+    : cues.map((c) => ({
+        start: c.timestamp_sec, end: c.timestamp_sec + 3,
+        text: c.spoken_phrase_english, original_text: c.spoken_phrase_original,
+      }));
   const scene = Math.max(
     0,
     recipe.steps.findLastIndex((step) => step.start_sec <= time),
@@ -87,7 +89,7 @@ export default function VideoPlayerSync({
             <Frame
               src={still?.presigned_url || kitchenScenes[scene] || "/halwa.png"}
               alt={
-                near?.spoken_phrase_original ??
+                near?.spoken_phrase_english ??
                 recipe.steps[scene]?.title ??
                 recipe.dish_name
               }
@@ -108,7 +110,7 @@ export default function VideoPlayerSync({
               )}
             </button>
             <span className="subtitle">
-              {near?.spoken_phrase_original ?? recipe.steps[scene]?.title}
+              {near?.spoken_phrase_english ?? recipe.steps[scene]?.title}
             </span>
           </div>
         ) : url && !failed ? (
@@ -119,7 +121,13 @@ export default function VideoPlayerSync({
             controls
             playsInline
             preload="metadata"
-            onTimeUpdate={(e) => onTime(e.currentTarget.currentTime)}
+            onLoadedMetadata={(e) => {
+              if (position.current) e.currentTarget.currentTime = position.current;
+            }}
+            onTimeUpdate={(e) => {
+              position.current = e.currentTarget.currentTime;
+              onTime(position.current);
+            }}
             onError={() => setFailed(true)}
           />
         ) : (
@@ -153,7 +161,7 @@ export default function VideoPlayerSync({
                 }}
                 aria-current={active === c ? "true" : undefined}
                 aria-label={
-                  clock(c.timestamp_sec) + " " + c.spoken_phrase_original
+                  clock(c.timestamp_sec) + " " + c.spoken_phrase_english
                 }
                 onClick={() => seek(c.timestamp_sec)}
               >
@@ -163,7 +171,7 @@ export default function VideoPlayerSync({
                     right: c.timestamp_sec / duration > 0.75 ? 0 : undefined,
                   }}
                 >
-                  {c.spoken_phrase_original}
+                  {c.spoken_phrase_english}
                 </span>
               </button>
             ))}
@@ -186,7 +194,7 @@ export default function VideoPlayerSync({
           onClick={() => setExpanded(!expanded)}
         >
           <AudioLines size={19} />
-          Hinglish transcript{" "}
+          Transcript
           <ChevronDown
             className={"ml-auto " + (expanded ? "rotate-180" : "")}
             size={18}
@@ -194,18 +202,35 @@ export default function VideoPlayerSync({
         </button>
         {expanded && (
           <div className="mt-3">
-            {cues.map((c) => (
-              <button
-                key={c.cue_id}
-                aria-current={active === c}
-                className="line"
-                onClick={() => seek(c.timestamp_sec)}
-              >
-                <span className="stamp">{clock(c.timestamp_sec)}</span>
-                {c.spoken_phrase_original}
-              </button>
-            ))}
-            {!cues.length && recipe.transcript_summary}
+            <div className="transcript-mode" role="group" aria-label="Transcript language">
+              {(["Translated", "Original", "Both"] as const).map((option) => (
+                <button key={option} aria-pressed={mode === option} onClick={() => setMode(option)}>
+                  {option}
+                </button>
+              ))}
+            </div>
+            <div className="transcript-lines">
+              {lines.map((line, index) => {
+                const translated = line.translated_text || line.text;
+                const original = line.original_text;
+                const both = mode === "Both" && original && original.trim() !== translated.trim();
+                return (
+                  <button
+                    key={index}
+                    aria-current={line.start <= time && time < line.end}
+                    className="line"
+                    onClick={() => seek(line.start)}
+                  >
+                    <span className="stamp">{clock(line.start)}</span>
+                    <span>
+                      {mode === "Original" && original ? original : translated || "Translation unavailable"}
+                      {both && <span className="original-line">{original}</span>}
+                    </span>
+                  </button>
+                );
+              })}
+              {!lines.length && recipe.transcript_summary}
+            </div>
           </div>
         )}
       </div>

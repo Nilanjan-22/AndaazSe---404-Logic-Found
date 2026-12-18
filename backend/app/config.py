@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     GEMINI_MODEL_ID: str = "gemini-2.5-flash"
     BEDROCK_MODEL_ID: str = "amazon.nova-pro-v1:0"
     BEDROCK_FALLBACK_MODEL_ID: str = "amazon.nova-lite-v1:0"
+    MAX_VIDEO_DURATION_SEC: int = Field(default=600, gt=0)
     MAX_CUES: int = Field(default=12, ge=1, le=12)
     FRAME_MAX_WIDTH: int = Field(default=960, gt=0)
     FRAME_JPEG_QUALITY: int = Field(default=85, ge=1, le=100)

@@ -57,6 +57,7 @@ function frame([src, zoom, x, y]: Shot = ["/halwa.png", 1, 50, 50]) {
 function cue(data: Omit<AndaazCue, "frames" | "user_confirmed">): AndaazCue {
   return {
     ...data,
+    target_ingredient: data.category === "quantity" ? data.ingredient_or_target : null,
     user_confirmed: false,
     frames: ["before (-1.5s)", "exact (0.0s)", "after (+1.5s)"].map(
       (offset_label, i) => ({
@@ -101,18 +102,55 @@ export const halwa: RecipeArtifact = {
     "Dadi slowly cooks grated red winter carrots in whole milk. She waits for the milk to disappear before adding sugar, then finishes with cardamom and slivered nuts.",
   detected_languages: ["hi-IN", "en-IN"],
   created_at_iso: "2026-12-17T08:30:00Z",
+  transcript: [
+    {
+      "start": 12,
+      "end": 16,
+      "text": "Add a little ghee to the pan.",
+      "original_text": "Kadhai mein thoda sa desi ghee daal do",
+      "translated_text": "Add a little ghee to the pan."
+    },
+    {
+      "start": 38,
+      "end": 42,
+      "text": "Saute until the colour changes.",
+      "original_text": "Bhuno jab tak rang badal jaye",
+      "translated_text": "Saute until the colour changes."
+    },
+    {
+      "start": 96,
+      "end": 100,
+      "text": "Now add sugar by feel.",
+      "original_text": "Ab andaze se cheeni daalo",
+      "translated_text": "Now add sugar by feel."
+    },
+    {
+      "start": 115,
+      "end": 119,
+      "text": "Just a pinch of cardamom.",
+      "original_text": "Bas ek chutki elaichi",
+      "translated_text": "Just a pinch of cardamom."
+    },
+    {
+      "start": 141,
+      "end": 145,
+      "text": "Turn off the heat when the ghee separates.",
+      "original_text": "Jab ghee chhod de, gas band kar do",
+      "translated_text": "Turn off the heat when the ghee separates."
+    }
+  ],
   ingredients: [
     {
       name: "Red carrots",
-      dadi_phrase: "aadha kilo laal gajar",
+      dadi_phrase: "Half a kilo of red carrots",
       calibrated_quantity: "500 g, grated",
       base_amount: 500,
       unit: "g",
       confidence: "high",
     },
     {
-      name: "Desi ghee",
-      dadi_phrase: "thoda sa desi ghee",
+      name: "Ghee",
+      dadi_phrase: "A little ghee",
       calibrated_quantity: "1½ tbsp (22 ml)",
       base_amount: 1.5,
       unit: "tbsp",
@@ -121,7 +159,7 @@ export const halwa: RecipeArtifact = {
     },
     {
       name: "Whole milk",
-      dadi_phrase: "aadha litre doodh",
+      dadi_phrase: "Half a litre of milk",
       calibrated_quantity: "500 ml",
       base_amount: 500,
       unit: "ml",
@@ -129,7 +167,7 @@ export const halwa: RecipeArtifact = {
     },
     {
       name: "Sugar",
-      dadi_phrase: "andaze se cheeni",
+      dadi_phrase: "Sugar by feel",
       calibrated_quantity: "½ cup (100 g)",
       base_amount: 100,
       unit: "g",
@@ -138,7 +176,7 @@ export const halwa: RecipeArtifact = {
     },
     {
       name: "Ground green cardamom",
-      dadi_phrase: "ek chutki elaichi",
+      dadi_phrase: "A pinch of cardamom",
       calibrated_quantity: "⅛ tsp",
       base_amount: 0.125,
       unit: "tsp",
@@ -147,7 +185,7 @@ export const halwa: RecipeArtifact = {
     },
     {
       name: "Almonds and pistachios",
-      dadi_phrase: "do chamach meve",
+      dadi_phrase: "Two spoonfuls of nuts",
       calibrated_quantity: "2 tbsp, slivered",
       base_amount: 2,
       unit: "tbsp",
@@ -157,12 +195,12 @@ export const halwa: RecipeArtifact = {
   cues: [
     cue({
       cue_id: "ghee",
-      category: "vague_quantity",
+      category: "quantity",
       timestamp_sec: 12,
-      spoken_phrase_original: "Kadhai mein thoda sa desi ghee daal do",
-      spoken_phrase_english: "Add a little desi ghee to the pan.",
-      vague_term: "thoda sa",
-      ingredient_or_target: "Desi ghee",
+      spoken_phrase_original: "Add a little ghee to the pan.",
+      spoken_phrase_english: "Add a little ghee to the pan.",
+      vague_term: "a little",
+      ingredient_or_target: "Ghee",
       visual_observation: "One heaped steel tablespoon melts into a thin film.",
       calibrated_value: "1½ tbsp (22 ml)",
       numeric_amount: 1.5,
@@ -173,9 +211,9 @@ export const halwa: RecipeArtifact = {
       cue_id: "color",
       category: "visual_doneness",
       timestamp_sec: 38,
-      spoken_phrase_original: "Bhuno jab tak rang badal jaye",
-      spoken_phrase_english: "Sauté until the colour changes.",
-      vague_term: "rang badal jaye",
+      spoken_phrase_original: "Saute until the colour changes.",
+      spoken_phrase_english: "Saute until the colour changes.",
+      vague_term: "colour changes",
       ingredient_or_target: "Carrots",
       visual_observation:
         "The shreds soften and lose about a third of their volume.",
@@ -184,11 +222,11 @@ export const halwa: RecipeArtifact = {
     }),
     cue({
       cue_id: "sugar",
-      category: "vague_quantity",
+      category: "quantity",
       timestamp_sec: 96,
-      spoken_phrase_original: "Ab andaze se cheeni daalo",
+      spoken_phrase_original: "Now add sugar by feel.",
       spoken_phrase_english: "Now add sugar by feel.",
-      vague_term: "andaze se",
+      vague_term: "by feel",
       ingredient_or_target: "Sugar",
       visual_observation:
         "Dadi tips a half-filled steel katori into the reduced milk.",
@@ -200,11 +238,11 @@ export const halwa: RecipeArtifact = {
     }),
     cue({
       cue_id: "spice",
-      category: "vague_quantity",
+      category: "quantity",
       timestamp_sec: 115,
-      spoken_phrase_original: "Bas ek chutki elaichi",
+      spoken_phrase_original: "Just a pinch of cardamom.",
       spoken_phrase_english: "Just a pinch of cardamom.",
-      vague_term: "ek chutki",
+      vague_term: "a pinch",
       ingredient_or_target: "Cardamom",
       visual_observation:
         "Two fingertips open above the pan behind a cloud of steam.",
@@ -219,9 +257,9 @@ export const halwa: RecipeArtifact = {
       cue_id: "finish",
       category: "visual_doneness",
       timestamp_sec: 141,
-      spoken_phrase_original: "Jab ghee chhod de, gas band kar do",
+      spoken_phrase_original: "Turn off the heat when the ghee separates.",
       spoken_phrase_english: "Turn off the heat when the ghee separates.",
-      vague_term: "ghee chhod de",
+      vague_term: "ghee separates",
       ingredient_or_target: "Halwa",
       visual_observation:
         "Tiny golden beads collect along the edge as the spoon clears a path.",

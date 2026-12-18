@@ -61,6 +61,31 @@ def download_file(s3_key: str, path: Path) -> None:
     _client().download_file(settings.S3_BUCKET_NAME, s3_key, str(path))
 
 
+def delete_recipe_objects(job_id: str) -> None:
+    """Delete only job-owned paths, even when the artifact is missing or incomplete."""
+    client = _client()
+    bucket = settings.S3_BUCKET_NAME
+    keys = []
+    # Demo instances reference shared illustrations and a reusable live-rerun source.
+    if job_id != "demo-gajar-halwa":
+        prefix = f"frames/{job_id}/"
+        pages = client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix)
+        for page in pages:
+            keys.extend(obj["Key"] for obj in page.get("Contents", []) if obj["Key"].startswith(prefix))
+        keys.extend(f"uploads/{job_id}.{ext}" for ext in ("mp4", "mov", "flac"))
+        keys.append(f"transcripts/andaaz-{job_id}.json")
+    keys.append(f"recipes/{job_id}.json")
+    # S3 treats absent keys as successful deletions. Partial failures can still return HTTP 200.
+    for start in range(0, len(keys), 1000):
+        result = client.delete_objects(
+            Bucket=bucket,
+            Delete={"Objects": [{"Key": key} for key in keys[start:start + 1000]], "Quiet": True},
+        )
+        for error in result.get("Errors", []):
+            if error.get("Code") not in {"NoSuchKey", "NotFound"}:
+                raise OSError(f"S3 deletion failed: {error.get('Code')}")
+
+
 def generate_presigned_url(s3_key: str) -> str:
     return _client().generate_presigned_url(
         "get_object", Params={"Bucket": settings.S3_BUCKET_NAME, "Key": s3_key}, ExpiresIn=3600

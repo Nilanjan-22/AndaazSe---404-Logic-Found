@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, FiniteFloat
 from ..models.schemas import AskResponse, RecipeArtifact
 from ..services.transcribe_service import TranscriptSegment
 from .bedrock_client import Agent, get_model, tool
+from .english import ENGLISH
 from .structured import generate
 
 
@@ -61,13 +62,13 @@ class CookAlongAgent:
                 "If the user asks for a substitution or fix the video does not cover, explicitly "
                 "say it isn't in the original recipe. Then start a new line with 'General guidance' "
                 "and give one concise, practical Indian cooking tip. Never attribute that tip "
-                "to the video or attach a timestamp to it. Say when unsure."
+                "to the video or attach a timestamp to it. Say when unsure." + ENGLISH
             ),
         )
         result = await generate(agent, AnswerDraft, {
             "question": question, "current_step": current_step,
             "recipe": recipe.model_dump(mode="json", exclude={
-                "cues": True, "video_presigned_url": True, "transcript_segments": True,
+                "cues": True, "video_presigned_url": True, "transcript": True,
                 "steps": {"__all__": {"checkpoint": {"frame_presigned_url"}}},
             }),
             "cues": cues,

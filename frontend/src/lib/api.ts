@@ -54,6 +54,31 @@ async function request<T>(
 
 const jobs = new Map<string, { started: number; title: string }>();
 const overrides = new Map<string, AndaazCue>();
+const deleted = new Set<string>();
+
+function mockDeleted(id: string) {
+  return deleted.has(id) || readLocal("deleted/" + id) === "1";
+}
+
+export async function deleteRecipe(jobId: string) {
+  if (!mockMode)
+    return request<{ deleted: boolean; job_id: string }>(
+      `/recipes/${encode(jobId)}`,
+      undefined,
+      "DELETE",
+    );
+  if (mockDeleted(jobId) || (jobId !== halwa.job_id && !jobs.has(jobId)))
+    throw new Error("Recipe not found.");
+  jobs.delete(jobId);
+  deleted.add(jobId);
+  saveLocal("deleted/" + jobId, "1");
+  for (const cue of halwa.cues) {
+    const key = jobId + "/" + cue.cue_id;
+    overrides.delete(key);
+    saveLocal("override/" + key, "");
+  }
+  return { deleted: true, job_id: jobId };
+}
 
 export async function checkHealth(): Promise<Health> {
   return mockMode
@@ -117,6 +142,8 @@ export async function startDemo(live_rerun = false): Promise<Job> {
       sample_id: "gajar-halwa",
       ...(live_rerun && { live_rerun }),
     });
+  deleted.delete(halwa.job_id);
+  saveLocal("deleted/" + halwa.job_id, "");
   jobs.set(halwa.job_id, {
     started: Date.now() - (live_rerun ? 0 : 7200),
     title: halwa.subtitle,
@@ -126,6 +153,7 @@ export async function startDemo(live_rerun = false): Promise<Job> {
 
 export async function getJobStatus(id: string): Promise<JobStatusResponse> {
   if (!mockMode) return request(`/jobs/${encode(id)}/status`);
+  if (mockDeleted(id)) throw new Error("Job not found.");
   const job = jobs.get(id) ?? { started: Date.now(), title: halwa.subtitle };
   jobs.set(id, job);
   return mockStatus(id, job.started, job.title);
@@ -133,6 +161,7 @@ export async function getJobStatus(id: string): Promise<JobStatusResponse> {
 
 export async function listRecipes(): Promise<RecipeSummary[]> {
   if (!mockMode) return request("/recipes");
+  if (mockDeleted(halwa.job_id)) return [];
   const { job_id, dish_name, subtitle, total_time_min, created_at_iso } = halwa;
   return [
     {
@@ -149,30 +178,48 @@ export async function listRecipes(): Promise<RecipeSummary[]> {
 
 export async function getRecipe(id: string): Promise<RecipeArtifact> {
   if (!mockMode) return request(`/recipes/${encode(id)}`);
-  return {
-    ...halwa,
-    job_id: id,
-    cues: halwa.cues.map((c) => {
-      const key = id + "/" + c.cue_id;
-      const value = readLocal("override/" + key);
-      return (
-        overrides.get(key) ??
-        (value ? { ...c, user_confirmed: true, user_override_value: value } : c)
-      );
-    }),
-  };
+  if (mockDeleted(id)) throw new Error("Recipe not found.");
+  const recipe = structuredClone(halwa);
+  recipe.job_id = id;
+  for (const cue of recipe.cues) {
+    const key = id + "/" + cue.cue_id;
+    const value = overrides.get(key)?.user_override_value || readLocal("override/" + key);
+    if (!value) continue;
+    Object.assign(cue, {
+      user_confirmed: true, user_verified: true, user_override_value: value,
+      calibrated_value: value, confidence: "high", uncertainty_reason: null,
+      needs_user_confirmation: false,
+    });
+    if (cue.category !== "quantity") continue;
+    const parsed = value.replace(/(\d)([⅛¼⅓⅜½⅝⅔¾⅞])/g, "$1 $2").normalize("NFKC").replaceAll("⁄", "/").match(
+      /^(?:(\d+)\s+)?(\d*\.?\d+)(?:\/([1-9]\d*))?\s*([a-z]+)?(?:\s*\([^)]*\))?$/i,
+    );
+    cue.numeric_amount = parsed
+      ? Number(parsed[1] || 0) + Number(parsed[2]) / Number(parsed[3] || 1)
+      : null;
+    cue.numeric_unit = parsed ? parsed[4] || "whole" : null;
+    const item = recipe.ingredients.find((i) => i.cue_id === cue.cue_id)
+      ?? recipe.ingredients.find((i) => i.name.toLowerCase() === cue.target_ingredient?.toLowerCase());
+    if (item) {
+      item.calibrated_quantity = item.display_quantity = value;
+      item.base_amount = item.quantity = cue.numeric_amount;
+      item.unit = cue.numeric_unit;
+      item.confidence = "high";
+      item.cue_id = cue.cue_id;
+    }
+  }
+  return recipe;
 }
 
-export async function overrideCue(
+export async function updateCueOverride(
   id: string,
   cueId: string,
   override_value: string,
-  confirmed = true,
-): Promise<AndaazCue> {
+): Promise<RecipeArtifact> {
   if (!mockMode)
     return request(
       `/recipes/${encode(id)}/cues/${encode(cueId)}`,
-      { override_value, confirmed },
+      { override_value, confirmed: true },
       "PATCH",
     );
   const cue = halwa.cues.find((c) => c.cue_id === cueId);
@@ -180,11 +227,11 @@ export async function overrideCue(
   const updated = {
     ...cue,
     user_override_value: override_value,
-    user_confirmed: confirmed,
+    user_confirmed: true,
   };
   overrides.set(id + "/" + cueId, updated);
-  saveLocal("override/" + id + "/" + cueId, confirmed ? override_value : "");
-  return updated;
+  saveLocal("override/" + id + "/" + cueId, override_value);
+  return getRecipe(id);
 }
 
 export async function askCookAlong(

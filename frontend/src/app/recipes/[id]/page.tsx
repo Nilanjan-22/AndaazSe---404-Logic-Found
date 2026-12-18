@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Clock3, Users, AudioLines } from "lucide-react";
 import { getRecipe, listRecipes, mockMode } from "@/lib/api";
@@ -12,6 +12,7 @@ import AndaazDecoderPanel from "@/components/AndaazDecoderPanel";
 import IngredientScaler from "@/components/IngredientScaler";
 import RecipeSteps from "@/components/RecipeSteps";
 import CookAlongDrawer from "@/components/CookAlongDrawer";
+import DeleteRecipeButton from "@/components/DeleteRecipeButton";
 import "./workspace.css";
 
 function Workspace({
@@ -21,6 +22,7 @@ function Workspace({
   initial: RecipeArtifact;
   cook?: string | null;
 }) {
+  const router = useRouter();
   const [recipe, setRecipe] = useState(initial);
   const [servings, setServings] = useState(recipe.servings_base);
   const [time, setTime] = useState(0);
@@ -39,7 +41,14 @@ function Workspace({
           <h1>{recipe.dish_name}</h1>
           <p>{cook ? "By " + cook : recipe.subtitle}</p>
         </div>
-        <CookAlongDrawer recipe={recipe} seek={seek} current={current} />
+        <div className="flex flex-wrap items-center gap-3">
+          <CookAlongDrawer recipe={recipe} seek={seek} current={current} />
+          <DeleteRecipeButton
+            name={recipe.dish_name}
+            jobId={recipe.job_id}
+            onDeleted={() => router.replace("/")}
+          />
+        </div>
       </div>
       <div className="summary-bar">
         <span>
@@ -77,14 +86,7 @@ function Workspace({
             cues={cues}
             active={activeCue(cues, time)}
             seek={seek}
-            update={(updated) =>
-              setRecipe((old) => ({
-                ...old,
-                cues: old.cues.map((c) =>
-                  c.cue_id === updated.cue_id ? updated : c,
-                ),
-              }))
-            }
+            update={setRecipe}
           />
           <IngredientScaler
             recipe={recipe}

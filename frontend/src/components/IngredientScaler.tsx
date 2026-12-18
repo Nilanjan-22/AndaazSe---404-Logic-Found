@@ -74,14 +74,12 @@ export default function IngredientScaler({
       <ul>
         {recipe.ingredients.map((item, i) => {
           const cue = recipe.cues.find((c) => c.cue_id === item.cue_id);
-          const amount = cue?.user_override_value
-            ? scaleEdit(cue.user_override_value, ratio, recipe.servings_base)
-            : item.base_amount != null && ratio !== 1
-              ? [quantity(item.base_amount * ratio), item.unit]
-                  .filter(Boolean)
-                  .join(" ") +
-                (item.calibrated_quantity.match(/,.*$/)?.[0] ?? "")
-              : item.calibrated_quantity;
+          const numeric = item.quantity ?? item.base_amount;
+          const display = item.display_quantity ?? item.calibrated_quantity;
+          const amount = numeric != null && ratio !== 1
+            ? [quantity(numeric * ratio), item.unit].filter(Boolean).join(" ") +
+              (display.match(/,.*$/)?.[0] ?? "")
+            : display;
           return (
             <li key={i}>
               <div>

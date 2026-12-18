@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import { BadgeCheck, ChevronDown, Pencil, Play, X, ZoomIn } from "lucide-react";
-import { overrideCue, readLocal, saveLocal } from "@/lib/api";
+import { updateCueOverride, readLocal, saveLocal } from "@/lib/api";
 import { clock, confidence, cueValue, type Seek } from "@/lib/recipeDisplay";
-import type { AndaazCue, KeyframeEvidence } from "@/types/recipe";
+import type { AndaazCue, KeyframeEvidence, RecipeArtifact } from "@/types/recipe";
 import Frame from "./Frame";
 
 interface Props {
@@ -12,10 +12,10 @@ interface Props {
   cues: AndaazCue[];
   active?: AndaazCue;
   seek: Seek;
-  update: (cue: AndaazCue) => void;
+  update: (recipe: RecipeArtifact) => void;
 }
 const categories = {
-  vague_quantity: "Quantity",
+  quantity: "Quantity",
   visual_doneness: "Visual doneness",
   technique_gesture: "Technique",
 };
@@ -41,6 +41,8 @@ function CueCard({
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoom, setZoom] = useState<KeyframeEvidence>();
   const value = cueValue(cue);
+  const target = cue.target_ingredient || cue.ingredient_or_target;
+  const verified = cue.user_verified ?? cue.user_confirmed;
   async function save(form: FormData) {
     const next = String(form.get("amount")).trim();
     if (!next) {
@@ -50,7 +52,7 @@ function CueCard({
     setPending(true);
     setError("");
     try {
-      const result = await overrideCue(id, cue.cue_id, next, true);
+      const result = await updateCueOverride(id, cue.cue_id, next);
       const text = String(form.get("note")).trim();
       saveLocal(key, text);
       setNote(text);
@@ -74,10 +76,10 @@ function CueCard({
           <span className="tag">{categories[cue.category]}</span>
           <span
             className={
-              "tag badge " + (cue.user_confirmed ? "high" : cue.confidence)
+              "tag badge " + (verified ? "high" : cue.confidence)
             }
           >
-            {cue.user_confirmed ? (
+            {verified ? (
               <>
                 <BadgeCheck size={14} />
                 Verified by you
@@ -102,19 +104,23 @@ function CueCard({
             seek(cue.timestamp_sec);
           }}
         >
-          <span className="phrase">“{cue.spoken_phrase_original}”</span>
-          <strong>{value}</strong>
+          <strong className="text-lg">
+            {cue.category === "quantity" && target ? target + " — " : ""}{value}
+          </strong>
+          {cue.spoken_phrase_english && (
+            <span className="phrase">“{cue.spoken_phrase_english}”</span>
+          )}
         </button>
       </div>
       {open && (
         <div className="cue-body">
           <p>
             {cue.visual_observation}{" "}
-            {!cue.user_confirmed && cue.uncertainty_reason}
+            {!verified && cue.uncertainty_reason}
           </p>
           {note && <p className="mt-2 italic">Your note · {note}</p>}
           <div className="burst">
-            {cue.frames.map((f, i) => (
+            {cue.frames.map((f) => (
               <button
                 key={f.s3_key}
                 disabled={!f.presigned_url}
@@ -128,7 +134,7 @@ function CueCard({
                   alt={cue.ingredient_or_target + " " + f.offset_label}
                 />
                 <span>
-                  {["-1.5s", "0s", "+1.5s"][i] ?? f.offset_label}{" "}
+                  {f.offset_label.replace(/^.*\(([^)]+)\)$/, "$1")}{" "}
                   <ZoomIn size={13} />
                 </span>
               </button>
@@ -164,7 +170,7 @@ function CueCard({
               }}
             >
               <label>
-                Calibrated value
+                Adjusting: {target || "Cooking state"}
                 <input
                   required
                   name="amount"
@@ -210,7 +216,7 @@ function CueCard({
           </button>
         </div>
         {zoom && (
-          <Frame src={zoom.presigned_url} alt={cue.spoken_phrase_original} />
+          <Frame full src={zoom.presigned_url} alt={target + " " + zoom.offset_label} />
         )}
       </dialog>
     </article>

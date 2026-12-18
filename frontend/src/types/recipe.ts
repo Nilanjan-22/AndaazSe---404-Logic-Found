@@ -29,7 +29,7 @@ export interface JobStatusResponse {
 export type ConfidenceLevel = "high" | "medium" | "low";
 
 export type CueCategory =
-  | "vague_quantity"
+  | "quantity"
   | "visual_doneness"
   | "technique_gesture";
 
@@ -43,6 +43,7 @@ export interface KeyframeEvidence {
 export interface AndaazCue {
   cue_id: string;
   category: CueCategory;
+  target_ingredient?: string | null;
   timestamp_sec: number;
   spoken_phrase_original: string;
   spoken_phrase_english: string;
@@ -55,6 +56,8 @@ export interface AndaazCue {
   confidence: ConfidenceLevel;
   uncertainty_reason?: string | null;
   user_confirmed: boolean;
+  user_verified?: boolean;
+  needs_user_confirmation?: boolean;
   user_override_value?: string | null;
   frames: KeyframeEvidence[];
 }
@@ -63,6 +66,8 @@ export interface CalibratedIngredient {
   name: string;
   dadi_phrase: string;
   calibrated_quantity: string;
+  display_quantity?: string;
+  quantity?: number | null;
   base_amount?: number | null;
   unit?: string | null;
   cue_id?: string | null;
@@ -92,6 +97,14 @@ export interface RecipeStep {
   linked_cue_ids: string[];
 }
 
+export interface TranscriptSegment {
+  start: number;
+  end: number;
+  text: string;
+  original_text?: string | null;
+  translated_text?: string | null;
+}
+
 export interface RecipeArtifact {
   job_id: string;
   dish_name: string;
@@ -103,6 +116,7 @@ export interface RecipeArtifact {
   video_presigned_url?: string | null;
   video_duration_sec: number;
   transcript_summary: string;
+  transcript?: TranscriptSegment[];
   detected_languages: string[];
   ingredients: CalibratedIngredient[];
   cues: AndaazCue[];

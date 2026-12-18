@@ -242,6 +242,37 @@
   margin-top: 15px;
   padding: 17px 20px;
 }
+.transcript-mode {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--parchment);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.transcript-mode button {
+  flex: 1;
+  padding: 7px 4px;
+  color: #89311e;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 8px;
+}
+.transcript-mode button[aria-pressed="true"] {
+  background: #a73b24;
+  color: var(--cream);
+}
+.transcript-lines {
+  max-height: 32dvh;
+  overflow-y: auto;
+}
+.original-line {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
 .line {
   width: 100%;
   gap: 12px;
@@ -326,8 +357,9 @@
   outline: 2px solid var(--saffron);
 }
 .burst img {
-  aspect-ratio: 16/9;
-  object-fit: cover;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--parchment);
 }
 .edit {
   display: grid;
@@ -351,6 +383,9 @@
   border-radius: 18px;
 }
 .lightbox img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
   max-height: 74dvh;
   object-fit: contain;
 }

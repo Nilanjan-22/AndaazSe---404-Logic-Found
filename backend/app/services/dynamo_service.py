@@ -5,6 +5,7 @@ from typing import Any
 
 import boto3
 from boto3.dynamodb.conditions import Attr
+from botocore.exceptions import ClientError
 
 from ..config import settings
 from ..models.schemas import JobStage, JobStatusResponse, RecipeArtifact, RecipeSummary, StageLog
@@ -74,6 +75,16 @@ def get_job_status(job_id: str) -> JobStatusResponse | None:
     return JobStatusResponse.model_validate(item) if item else None
 
 
+def delete_recipe_job(job_id: str) -> bool:
+    try:
+        _table().delete_item(Key={"job_id": job_id}, ConditionExpression=Attr("recipe_ready").eq(True))
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return False
+        raise
+    return True
+
+
 def save_recipe_pointer(recipe: RecipeArtifact | RecipeSummary, recipe_s3_key: str) -> None:
     summary = RecipeSummary.model_validate(recipe, from_attributes=True)
     _table().update_item(
@@ -102,6 +113,7 @@ def list_jobs() -> list[JobStatusResponse]:
 
 
 def list_recipes() -> list[RecipeSummary]:
-    items = _scan(FilterExpression=Attr("recipe_ready").eq(True), ProjectionExpression="recipe_summary")
+    items = _scan(FilterExpression=Attr("recipe_ready").eq(True), ProjectionExpression="recipe_summary",
+                  ConsistentRead=True)
     summaries = [RecipeSummary.model_validate(item["recipe_summary"]) for item in items]
     return sorted(summaries, key=lambda recipe: recipe.created_at_iso, reverse=True)

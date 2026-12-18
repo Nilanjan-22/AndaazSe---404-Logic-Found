@@ -3,9 +3,11 @@ import { useState } from "react";
 export default function Frame({
   src,
   alt,
+  full = false,
 }: {
   src?: string | null;
   alt: string;
+  full?: boolean;
 }) {
   const [broken, setBroken] = useState("");
   const local = src?.startsWith("/kitchen-") || src?.startsWith("/halwa.png");
@@ -24,11 +26,11 @@ export default function Frame({
   const image = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      className="block w-full rounded-lg"
+      className={"block w-full rounded-lg" + (full ? " object-contain" : "")}
       alt={alt}
       src={display}
       style={
-        local
+        local && !full
           ? {
               objectPosition: focus,
               transformOrigin: focus,
@@ -39,5 +41,5 @@ export default function Frame({
       onError={() => setBroken(display)}
     />
   );
-  return local ? <span className="photo-crop">{image}</span> : image;
+  return local && !full ? <span className="photo-crop">{image}</span> : image;
 }

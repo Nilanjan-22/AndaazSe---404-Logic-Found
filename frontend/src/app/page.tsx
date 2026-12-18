@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { listRecipes, mockMode, startDemo, uploadVideo } from "@/lib/api";
 import type { RecipeSummary } from "@/types/recipe";
+import DeleteRecipeButton from "@/components/DeleteRecipeButton";
+
+const MAX_VIDEO_MINUTES = 10;
 
 function Gallery({ onUpload }: { onUpload: () => void }) {
   const [recipes, setRecipes] = useState<RecipeSummary[]>();
@@ -60,30 +63,38 @@ function Gallery({ onUpload }: { onUpload: () => void }) {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {recipes.map((recipe) => (
-            <Link
-              key={recipe.job_id}
-              href={"/recipes/" + encodeURIComponent(recipe.job_id)}
-              className="panel recipe-link"
-            >
-              {recipe.job_id === "demo-gajar-halwa" && (
-                <Image src="/halwa.png" alt="" width={96} height={96} />
-              )}
-              <div>
-                <h3>{recipe.dish_name}</h3>
-                {recipe.cook_name && <span>By {recipe.cook_name}</span>}
-                <span className="flex flex-wrap items-center gap-x-2">
-                  <Clock3 size={15} />
-                  {recipe.total_time_min} min
-                  {recipe.cue_count != null && (
-                    <span>
-                      · {recipe.cue_count} decoded{" "}
-                      {recipe.cue_count === 1 ? "cue" : "cues"}
-                    </span>
-                  )}
-                </span>
-              </div>
-              <ArrowRight className="ml-auto" size={20} />
-            </Link>
+            <div className="recipe-card" key={recipe.job_id}>
+              <Link
+                href={"/recipes/" + encodeURIComponent(recipe.job_id)}
+                className="panel recipe-link"
+              >
+                {recipe.job_id === "demo-gajar-halwa" && (
+                  <Image src="/halwa.png" alt="" width={96} height={96} />
+                )}
+                <div>
+                  <h3>{recipe.dish_name}</h3>
+                  {recipe.cook_name && <span>By {recipe.cook_name}</span>}
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    <Clock3 size={15} />
+                    {recipe.total_time_min} min
+                    {recipe.cue_count != null && (
+                      <span>
+                        · {recipe.cue_count} decoded{" "}
+                        {recipe.cue_count === 1 ? "cue" : "cues"}
+                      </span>
+                    )}
+                  </span>
+                </div>
+              </Link>
+              <DeleteRecipeButton
+                compact
+                jobId={recipe.job_id}
+                name={recipe.dish_name}
+                onDeleted={() => setRecipes((items) =>
+                  items?.filter((item) => item.job_id !== recipe.job_id)
+                )}
+              />
+            </div>
           ))}
           <button type="button" className="upload-another" onClick={onUpload}>
             <CloudUpload size={22} />
@@ -216,9 +227,9 @@ export default function Home() {
                   className="h-28 w-full"
                   aria-label="Selected video preview"
                   onLoadedMetadata={(event) => {
-                    if (event.currentTarget.duration > 300) {
+                    if (event.currentTarget.duration > MAX_VIDEO_MINUTES * 60) {
                       setVideo(undefined);
-                      setError("Choose a video up to five minutes long.");
+                      setError(`Choose a video up to ${MAX_VIDEO_MINUTES} minutes long.`);
                     }
                   }}
                 />
@@ -250,7 +261,7 @@ export default function Home() {
                   Drop your video here or{" "}
                   <span className="text-link">browse</span>
                 </strong>
-                <span>MP4 or MOV · Up to 5 minutes</span>
+                <span>MP4 or MOV · Up to {MAX_VIDEO_MINUTES} minutes</span>
               </button>
             )}
           </div>

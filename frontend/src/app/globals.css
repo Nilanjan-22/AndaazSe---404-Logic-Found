@@ -306,9 +306,53 @@ input::placeholder {
 .gallery svg {
   color: var(--terracotta);
 }
+.recipe-card {
+  position: relative;
+  min-width: 0;
+}
 .recipe-link {
-  padding: 12px 22px 12px 12px;
-  gap: 20px;
+  height: 100%;
+  padding: 12px 60px 12px 12px;
+  gap: clamp(10px, 2vw, 20px);
+  overflow-wrap: anywhere;
+}
+.delete-recipe {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  color: #96351f;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.recipe-card .delete-recipe {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+.delete-recipe:hover,
+.delete-recipe:focus-visible {
+  background: #f9e7df;
+}
+.delete-dialog {
+  margin: auto;
+  width: min(420px, 92vw);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.delete-dialog::backdrop {
+  background: rgb(31 26 23 / 45%);
+}
+.delete-dialog h2 {
+  margin-bottom: 12px;
+}
+.delete-dialog .primary {
+  background: #a73b24;
 }
 .recipe-link:hover {
   border-color: var(--terracotta);
