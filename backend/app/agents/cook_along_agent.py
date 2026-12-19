@@ -17,6 +17,26 @@ class AnswerDraft(BaseModel):
     suggested_followups: list[str] = Field(default_factory=list)
 
 
+def _fmt_mmss(sec: float) -> str:
+    total = max(0, int(round(sec)))
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def _resolve_timestamp(
+    citations: list[float | None], times: set[float], fallback: float,
+) -> float:
+    valid = [t for t in citations if t is not None]
+    for t in valid:
+        if t in times:
+            return t
+    if times:
+        for t in valid:
+            nearest = min(times, key=lambda x: abs(x - t))
+            if abs(nearest - t) <= 3.0:
+                return nearest
+    return fallback
+
+
 class CookAlongAgent:
     def ask_sync(
         self, recipe: RecipeArtifact, question: str, current_step: int,
@@ -36,6 +56,15 @@ class CookAlongAgent:
             raise ValueError("Unknown recipe step")
         cues = [c.model_dump(mode="json", exclude={"frames"}) for c in recipe.cues]
         transcript = segments or []
+        formatted_transcript = [
+            {
+                "mmss": _fmt_mmss(float(s.get("start", 0.0))),
+                "start": s.get("start", 0.0),
+                "text": s.get("text", ""),
+            }
+            for s in transcript
+            if s.get("text")
+        ]
 
         @tool
         def get_step_details(step_number: int) -> str:
@@ -45,38 +74,47 @@ class CookAlongAgent:
 
         @tool
         def search_transcript_and_cues(query: str) -> str:
-            """Find literal phrases or ingredients in the transcript and decoded cues."""
-            rows = [*transcript, *cues]
-            return json.dumps([r for r in rows if query.casefold() in str(r).casefold()][:10],
-                              ensure_ascii=False)
+            """Find relevant lines in the transcript and decoded cues."""
+            tokens = [w for w in query.casefold().split() if len(w) > 2]
+            rows = [*formatted_transcript, *cues]
+            hits = [
+                r for r in rows
+                if query.casefold() in str(r).casefold()
+                or (tokens and any(tok in str(r).casefold() for tok in tokens))
+            ]
+            return json.dumps(hits[:12], ensure_ascii=False)
 
         agent = Agent(
             model=get_model(), tools=[get_step_details, search_transcript_and_cues],
             callback_handler=None,
             system_prompt=(
-                "Help a beginner with the current recipe. Start the answer with what the recipe "
-                "specifies and its video timestamp (MM:SS). Ground this opening in the supplied "
-                "recipe or recipe tools. Prefer confirmed user_override_value over estimates. "
-                "Set referenced_timestamp_sec to the same source timestamp in seconds. Use the "
-                "current step start if no more relevant timestamp fits. "
-                "If the user asks for a substitution or fix the video does not cover, explicitly "
-                "say it isn't in the original recipe. Then start a new line with 'General guidance' "
-                "and give one concise, practical Indian cooking tip. Never attribute that tip "
-                "to the video or attach a timestamp to it. Say when unsure." + ENGLISH
+                "Help a beginner with the current recipe. Always check the supplied transcript "
+                "first—the cook often mentions substitutions, tips, and warnings verbally even "
+                "if they are not in the step summary. Start the answer with what the cook/recipe "
+                "says and its video timestamp formatted strictly as MM:SS (note: values like 8.23 "
+                "are seconds, i.e., 00:08—never write 08:23; prefer the provided mmss field). "
+                "Prefer confirmed user_override_value over estimates. Set referenced_timestamp_sec "
+                "to the exact numeric start seconds of the matching transcript line, cue, or step. "
+                "Only say the video does not cover a substitution or fix if it is genuinely absent "
+                "from BOTH the recipe AND the entire transcript; in that case, start a new line "
+                "with 'General guidance:' and give one concise, practical Indian cooking tip "
+                "without attaching a timestamp to it. Say when unsure." + ENGLISH
             ),
         )
         result = await generate(agent, AnswerDraft, {
-            "question": question, "current_step": current_step,
+            "question": question,
+            "current_step": current_step,
             "recipe": recipe.model_dump(mode="json", exclude={
                 "cues": True, "video_presigned_url": True, "transcript": True,
                 "steps": {"__all__": {"checkpoint": {"frame_presigned_url"}}},
             }),
             "cues": cues,
+            "transcript": formatted_transcript,
         })
         times = {s.start_sec for s in recipe.steps} | {s.end_sec for s in recipe.steps}
         times.update(s.checkpoint.timestamp_sec for s in recipe.steps if s.checkpoint)
         times.update(c.timestamp_sec for c in recipe.cues)
-        times.update(s["start"] for s in transcript)
+        times.update(float(s["start"]) for s in transcript if "start" in s)
         citations = [result.referenced_timestamp_sec, *result.referenced_timestamps]
-        timestamp = next((t for t in citations if t in times), steps[current_step].start_sec)
+        timestamp = _resolve_timestamp(citations, times, steps[current_step].start_sec)
         return AskResponse(answer=result.answer, referenced_timestamp_sec=timestamp)

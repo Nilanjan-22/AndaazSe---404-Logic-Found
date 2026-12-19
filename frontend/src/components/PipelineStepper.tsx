@@ -13,7 +13,7 @@ const stages = [
   [
     "CALIBRATING_VISION",
     "Read gestures and textures",
-    "Amazon Bedrock Nova Pro",
+    "Gemini 3.5 Flash Lite",
   ],
   ["SYNTHESIZING_RECIPE", "Write the recipe", "AWS Strands"],
   ["COMPLETED", "Save recipe", "Amazon DynamoDB"],

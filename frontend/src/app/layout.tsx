@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <span className="powered">
               <Sparkles size={15} />
-              Powered by AWS Strands &amp; Bedrock Nova Pro
+              Powered by AWS Strands, Transcribe &amp; S3
             </span>
           </div>
         </header>
