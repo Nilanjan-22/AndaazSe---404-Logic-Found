@@ -81,6 +81,27 @@ def apply_override(recipe: RecipeArtifact, cue_id: str, value: str, confirmed: b
         item.base_amount, item.unit = cue.numeric_amount, cue.numeric_unit
         item.confidence = cue.confidence
 
+def apply_ingredient_override(
+    recipe: RecipeArtifact, index: int, value: str, confirmed: bool = True,
+) -> None:
+    if index < 0 or index >= len(recipe.ingredients):
+        raise IndexError(index)
+    item = recipe.ingredients[index]
+    value = display_measure(value)
+    amount, unit = _parse_amount(value)
+    item.calibrated_quantity = value
+    item.base_amount, item.unit = amount, unit
+    item.confidence = ConfidenceLevel.HIGH
+    if item.cue_id:
+        cue = next((c for c in recipe.cues if c.cue_id == item.cue_id), None)
+        if cue and cue.category == CueCategory.QUANTITY:
+            cue.user_override_value = value
+            cue.user_confirmed = confirmed
+            if confirmed:
+                cue.confidence = ConfidenceLevel.HIGH
+                cue.uncertainty_reason = None
+                cue.calibrated_value = value
+                cue.numeric_amount, cue.numeric_unit = amount, unit
 
 def delete(job_id: str) -> bool:
     job = db.get_job(job_id)

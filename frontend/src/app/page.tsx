@@ -125,6 +125,21 @@ export default function Home() {
     [video],
   );
 
+  useEffect(() => {
+    const resetUpload = () => {
+      setBusy(undefined);
+      setProgress(0);
+    };
+    resetUpload();
+    window.addEventListener("pageshow", resetUpload);
+    window.addEventListener("popstate", resetUpload);
+    return () => {
+      window.removeEventListener("pageshow", resetUpload);
+      window.removeEventListener("popstate", resetUpload);
+      resetUpload();
+    };
+  }, []);
+
   function choose(file?: File) {
     if (!file || busy) return;
     setError("");

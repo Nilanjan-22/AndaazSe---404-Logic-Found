@@ -79,7 +79,13 @@ _PHONETIC_ALIASES = {
     for canonical, variants in _ALIASES.items()
     for alias in (canonical, *variants)
 }
-
+_PHONETIC_ALIASES.update({
+    "besil": "basil",
+    "origano": "oregano",
+    "katchup": "ketchup",
+    "catchup": "ketchup",
+    "tamato": "tomato",
+})
 
 def phonetic_ingredient_key(name: str) -> str:
     """Map both exact and phonetic spellings to the shared ingredient vocabulary."""

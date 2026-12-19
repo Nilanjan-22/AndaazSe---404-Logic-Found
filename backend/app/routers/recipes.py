@@ -85,6 +85,24 @@ def override_cue(job_id: str, cue_id: str, body: OverrideRequest) -> RecipeArtif
     recipe_store.refresh_urls(recipe)
     return recipe
 
+@router.patch("/{job_id}/ingredients/{index}")
+def override_ingredient(job_id: str, index: int, body: OverrideRequest) -> RecipeArtifact:
+    recipe, key, etag = _load(job_id)
+    try:
+        recipe_store.apply_ingredient_override(recipe, index, body.override_value, body.confirmed)
+    except IndexError as exc:
+        raise HTTPException(404, "Ingredient not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    try:
+        s3.replace_json(recipe, key, etag)
+    except ClientError as exc:
+        if exc.response["ResponseMetadata"]["HTTPStatusCode"] in {409, 412}:
+            raise HTTPException(409, "Recipe changed. Refresh before confirming again.") from exc
+        raise
+    db.save_recipe_pointer(recipe, key)
+    recipe_store.refresh_urls(recipe)
+    return recipe
 
 @router.post("/{job_id}/ask")
 async def ask(job_id: str, body: AskRequest) -> AskResponse:

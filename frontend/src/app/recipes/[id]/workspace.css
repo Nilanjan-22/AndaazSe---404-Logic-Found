@@ -13,7 +13,8 @@
 .summary-bar,
 .legend,
 .cue-heading > span:first-child,
-.ingredients li,
+.ingredient-row,
+.ingredient-value,
 .line,
 .badge,
 .stamp,
@@ -407,14 +408,28 @@
   margin-top: 16px;
 }
 .ingredients li {
-  justify-content: space-between;
-  gap: 14px;
   border-top: 1px solid var(--border);
   padding: 13px 0;
 }
+.ingredient-row {
+  justify-content: space-between;
+  gap: 14px;
+}
+.ingredient-value {
+  gap: 12px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
 .ingredients strong {
   text-align: right;
-  max-width: 48%;
+}
+.ingredient-adjust {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.ingredient-adjust:hover {
+  opacity: 1;
 }
 .origin {
   display: block;

@@ -11,7 +11,7 @@ from ..models.schemas import AndaazCue, CandidateCue, ConfidenceLevel, CueCatego
 from ..services import s3_service, video_service
 from ..services.transcribe_service import TranscriptSegment
 from .bedrock_client import Agent, get_model
-from .english import ENGLISH, display_measure, english, split_ingredient, unit_name
+from .english import ENGLISH, display_measure, english, phonetic_ingredient_key, split_ingredient, unit_name
 from .measurements import MEASURE, amount_and_unit, ingredient_key, spoken_measurement
 from .structured import generate
 
@@ -115,6 +115,36 @@ class StateCalibration(Calibration):
         return self
 
 
+_GENERIC_INGREDIENT_WORDS = {
+    phonetic_ingredient_key(word)
+    for word in (
+        "powder", "paste", "sauce", "leaves", "seeds", "flakes",
+        "mix", "masala", "chopped", "fresh", "ground", "dried",
+    )
+}
+
+
+def _subtitle_matches(quote: str, target: str) -> bool:
+    if target.casefold() in quote.casefold():
+        return True
+    quote_name = MEASURE.sub("", quote).strip(" -:,.")
+    if not quote_name:
+        return False
+    if ingredient_key(quote_name) == ingredient_key(target):
+        return True
+    q_key = phonetic_ingredient_key(quote_name)
+    t_key = phonetic_ingredient_key(target)
+    if not q_key or not t_key:
+        return False
+    if q_key == t_key:
+        return True
+    q_words = {phonetic_ingredient_key(w) for w in re.findall(r"[A-Za-z]+", quote_name)} - {""}
+    t_words = {phonetic_ingredient_key(w) for w in re.findall(r"[A-Za-z]+", target)} - {""}
+    if not q_words or not t_words:
+        return False
+    return (q_words <= t_words or t_words <= q_words) and not ((q_words & t_words) <= _GENERIC_INGREDIENT_WORDS)
+
+
 class QuantityCalibration(Calibration):
     subtitle_quote: str | None = Field(default=None, description="Matching caption line translated into English.")
     subtitle_quantity: str | None = Field(
@@ -133,7 +163,7 @@ class QuantityCalibration(Calibration):
             if named:
                 quote = f"{named} {target}"
                 match = MEASURE.search(quote)
-            elif len(MEASURE.findall(quote)) > 1 or target.casefold() not in quote.casefold():
+            elif len(MEASURE.findall(quote)) > 1 or not _subtitle_matches(quote, target):
                 raise ValueError(f"Quote only a matching subtitle for {target}, or use null and estimate.")
         if match or self.subtitle_quantity:
             value = match[0] if match else display_measure(self.subtitle_quantity or "")

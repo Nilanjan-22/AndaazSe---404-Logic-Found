@@ -52,6 +52,8 @@ def source_segments(
     rows = transcript_json.get("results", transcript_json).get("audio_segments") or []
     if not rows or not all(row.get("transcript") and "start_time" in row and "end_time" in row for row in rows):
         return grouped
+    if len(grouped) > len(rows) and any(float(r["end_time"]) - float(r["start_time"]) > 15 for r in rows):
+        return grouped
     return [
         TranscriptSegment(start=float(row["start_time"]), end=float(row["end_time"]), text=row["transcript"])
         for row in rows

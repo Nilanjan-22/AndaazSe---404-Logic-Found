@@ -54,6 +54,8 @@ async function request<T>(
 
 const jobs = new Map<string, { started: number; title: string }>();
 const overrides = new Map<string, AndaazCue>();
+
+const ingredientOverrides = new Map<string, string>();
 const deleted = new Set<string>();
 
 function mockDeleted(id: string) {
@@ -208,6 +210,43 @@ export async function getRecipe(id: string): Promise<RecipeArtifact> {
       item.cue_id = cue.cue_id;
     }
   }
+  recipe.ingredients.forEach((item, index) => {
+    const key = id + "/" + index;
+    const value =
+      ingredientOverrides.get(key) || readLocal("ing-override/" + key);
+    if (!value) return;
+    const parsed = value
+      .replace(/(\d)([⅛¼⅓⅜½⅝⅔¾⅞])/g, "$1 $2")
+      .normalize("NFKC")
+      .replaceAll("⁄", "/")
+      .match(
+        /^(?:(\d+)\s+)?(\d*\.?\d+)(?:\/([1-9]\d*))?\s*([a-z]+)?(?:\s*\([^)]*\))?$/i,
+      );
+    const amount = parsed
+      ? Number(parsed[1] || 0) + Number(parsed[2]) / Number(parsed[3] || 1)
+      : null;
+    const unit = parsed ? parsed[4] || "whole" : null;
+    item.calibrated_quantity = item.display_quantity = value;
+    item.base_amount = item.quantity = amount;
+    item.unit = unit;
+    item.confidence = "high";
+    const cue = item.cue_id
+      ? recipe.cues.find((c) => c.cue_id === item.cue_id)
+      : undefined;
+    if (cue && cue.category === "quantity") {
+      Object.assign(cue, {
+        user_confirmed: true,
+        user_verified: true,
+        user_override_value: value,
+        calibrated_value: value,
+        numeric_amount: amount,
+        numeric_unit: unit,
+        confidence: "high",
+        uncertainty_reason: null,
+        needs_user_confirmation: false,
+      });
+    }
+  });
   return recipe;
 }
 
@@ -231,6 +270,24 @@ export async function updateCueOverride(
   };
   overrides.set(id + "/" + cueId, updated);
   saveLocal("override/" + id + "/" + cueId, override_value);
+  return getRecipe(id);
+}
+
+export async function updateIngredientOverride(
+  id: string,
+  index: number,
+  override_value: string,
+): Promise<RecipeArtifact> {
+  if (!mockMode)
+    return request(
+      `/recipes/${encode(id)}/ingredients/${index}`,
+      { override_value, confirmed: true },
+      "PATCH",
+    );
+  if (index < 0 || index >= halwa.ingredients.length)
+    throw new Error("Ingredient not found.");
+  ingredientOverrides.set(id + "/" + index, override_value);
+  saveLocal("ing-override/" + id + "/" + index, override_value);
   return getRecipe(id);
 }
 

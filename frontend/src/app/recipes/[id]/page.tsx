@@ -82,17 +82,16 @@ function Workspace({
         />
         <div className="recipe-sections">
           <AndaazDecoderPanel
-            id={recipe.job_id}
             cues={cues}
             active={activeCue(cues, time)}
             seek={seek}
-            update={setRecipe}
           />
           <IngredientScaler
             recipe={recipe}
             servings={servings}
             change={setServings}
             seek={seek}
+            update={setRecipe}
           />
           <RecipeSteps steps={steps} seek={seek} />
         </div>
