@@ -138,7 +138,7 @@ sequenceDiagram
 
 | Amazon S3 (`recipes/` JSON Artifacts) | Amazon DynamoDB (`AndaazSeJobs` Live Pipeline State) |
 | :---: | :---: |
-| ![Amazon S3 Recipe Artifacts](docs/screenshots/s3-recipes.png) | ![Amazon DynamoDB Jobs Table](docs/screenshots/dynamodb-jobs.png) |
+| ![Amazon S3 Recipe Artifacts](docs/screenshots/s3-recipes.jpeg) | ![Amazon DynamoDB Jobs Table](docs/screenshots/dynamodb-jobs.jpeg) |
 
 ---
 
