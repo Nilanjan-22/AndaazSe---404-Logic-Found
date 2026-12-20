@@ -1,281 +1,266 @@
 # Andaaz Se
 
-**Turn unstructured Hinglish & Hindi home-cooking videos into calibrated, repeatable, step-by-step recipes grounded in video frames.**
+**Turn unstructured Hinglish Indian home-cooking videos into calibrated, step-by-step recipes grounded directly in the video frames and spoken narration.**
 
-Indian home cooking lives in intuitive phrases like *"thoda sa tel,"* *"ek chutki haldi,"* *"andaaze se,"* and *"ghee chhod de."* **Andaaz Se** preserves the warmth of family cooking while giving first-time cooks exact kitchen measurements, visual micro-burst evidence, dynamic serving scaling, and a recipe-grounded Cook-Along assistant.
+Real Indian home-cooking videos—whether recorded by family or shared on YouTube—rely on intuition: *"thoda sa pani"*, *"swad anusaar namak"*, *"halka sa tel"*, or *"guess the water by andaaza."* **Andaaz Se** uses **AWS Strands Agents**, **Amazon Transcribe**, **Amazon S3**, **Amazon DynamoDB**, **FFmpeg**, and multimodal vision inference to decode vague quantities, capture visual checkpoints, and give beginner cooks a step-aware **Cook-Along** assistant that never hallucinates.
+
+---
+
+## Demo Video
+
+[![Watch the Andaaz Se 3-Minute Demo](https://img.youtube.com/vi/-QWVsDF2AVA/hqdefault.jpg)](https://youtu.be/-QWVsDF2AVA)
+
+**Watch the full 3-minute walkthrough on YouTube:** [https://youtu.be/-QWVsDF2AVA](https://youtu.be/-QWVsDF2AVA)
+
+---
+
+## Who It's Built For
+
+* **Beginner cooks, students, and young professionals living away from home** who want to cook real Indian dishes from family or Hinglish YouTube videos without guessing measurements.
+* **Families preserving home recipes** who want unstructured spoken videos transformed into repeatable, measurable, and shareable recipe cards.
 
 ---
 
 ## Key Features
 
-* **Live Video-to-Recipe Pipeline:** Uploads cooking videos to Amazon S3 and streams real-time progress across every stage (`QUEUED` → `UPLOADING` → `TRANSCRIBING` → `DETECTING_CUES` → `EXTRACTING_FRAMES` → `CALIBRATING_VISION` → `SYNTHESIZING_RECIPE` → `COMPLETED`) backed by DynamoDB.
-* **Synced Video Player & Bilingual Transcript:** Sticky video player with confidence-coded timeline markers and timestamp-linked original/English transcript segments.
-* **Andaaz Decoder (Visual Evidence):** Detects vague quantity, visual doneness, and technique/gesture cues, extracts 3-frame micro-bursts (*before*, *exact*, *after*) with FFmpeg, calibrates concrete measurements with confidence levels (`high` / `medium` / `low`), and supports lightbox frame zoom + one-click timestamp jumping.
-* **Calibrated Ingredients & Servings Scaler:** Dynamically rescales numeric quantities into clean kitchen fractions across `2`, `4`, `6`, and `8` servings. Includes inline **Adjust** overrides for *any* ingredient (cue-linked or spoken), persisted directly to S3 and DynamoDB with automatic Decoder synchronization and optional device-local notes.
-* **Step-by-Step Guide & Visual Checkpoints:** Structured instructions featuring heat levels, estimated durations, family tips, sensory checkpoints (*what to look for*, *what to smell or hear*), and rookie-mistake warnings.
-* **Cook-Along Assistant:** Step-aware Q&A drawer grounded in the decoded recipe artifact and full transcript, answering substitution and troubleshooting questions with direct timestamp links.
-* **Decoded Family Recipes Gallery:** Persistent recipe library backed by S3 and DynamoDB, complete with safe cascading deletion and an instant sample recipe (*Gajar Ka Halwa*).
+* **Andaaz Decoder (Visual Calibration):** Detects vague Hinglish quantity and technique cues, extracts 3-frame **FFmpeg** micro-bursts around each timestamp, and uses multimodal vision inference to estimate concrete kitchen measures with confidence scores, zoomable frame evidence, and one-click **Jump to moment** playback.
+* **Synced Video Player & Bilingual Transcript:** Sticky video player with confidence-coded timeline markers paired with a searchable transcript toggleable between **Translated**, **Original**, and **Both**.
+* **Calibrated Ingredients & Live Scaling:** Automatically rescales numeric measurements into clean kitchen fractions across serving sizes (`2` / `4` / `6`). Clicking **Adjust** lets you override any ingredient with personal notes—persisting changes back to **Amazon S3** and **DynamoDB** while syncing a **Verified by you** badge in the Decoder.
+* **Visual Checkpoints & Rookie-Mistake Warnings:** Every step highlights heat level, timing, sensory states, and spoken tips from the cook (such as preventing lumps or letting the underside crisp on low flame before flipping).
+* **Grounded Cook-Along Agent:** Step-aware Q&A grounded in both the calibrated recipe artifact and the full timestamped transcript. Answers return clickable `MM:SS` video jump links to the cook's exact words—and when a question isn't covered in the video, the agent transparently states so before providing recipe-aware **`General guidance:`** without hallucinating.
+* **Persistent Family Recipe Gallery:** Stores one clean entry per decoded dish in **S3** and **DynamoDB** so your family library stays organized and ready whenever you cook again.
 
 ---
 
 ## System Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Client["Frontend (Next.js 16 + TypeScript + Tailwind CSS)"]
-        UI["Upload & Pipeline Stepper"]
-        WS["Recipe Workspace\n(Player · Decoder · Scaler · Steps)"]
-        CA["Cook-Along Drawer"]
+flowchart TB
+    subgraph Client["Frontend (Next.js · TypeScript · Tailwind CSS)"]
+        UI["Upload & Live Pipeline Stepper"]
+        Workspace["Recipe Workspace (Player · Transcript · Andaaz Decoder · Scaler)"]
+        Chat["Ask Cook-Along Drawer"]
+        Gallery["Decoded Family Recipes Gallery"]
     end
 
-    subgraph API["Backend (FastAPI + Python 3.12)"]
-        Router["REST API Routers\n/api/jobs · /api/recipes"]
-        Orch["Pipeline Orchestrator"]
-        FF["FFmpeg / FFprobe\nMicro-Burst Frame Extractor"]
-        Norm["English & Phonetic\nMeasurement Normalizer"]
-        subgraph Agents["AWS Strands Multi-Agent Layer"]
-            A1["Cue Extractor Agent"]
-            A2["Vision Calibrator Agent"]
-            A3["Recipe Synthesizer Agent"]
-            A4["Cook-Along Agent"]
-        end
-        ClientFactory["Provider-Agnostic Model Client\n(bedrock_client.py)"]
+    subgraph Backend["Backend (FastAPI · Python · FFmpeg)"]
+        API["REST API Routers (/api/jobs, /api/recipes)"]
+        Orchestrator["AWS Strands Multi-Agent Orchestrator"]
+        Extractor["Cue Extractor Agent"]
+        Vision["Vision Calibrator Agent"]
+        Synth["Recipe Synthesizer Agent"]
+        CookAlong["Cook-Along Q&A Agent"]
+        FFmpeg["FFmpeg / FFprobe (3-Frame Micro-Bursts)"]
     end
 
-    subgraph AWS["AWS Cloud Services"]
-        S3["Amazon S3\nVideos · Keyframes · Recipe JSON"]
-        DDB["Amazon DynamoDB\nJob State · Stage Logs · Pointers"]
-        TR["Amazon Transcribe\nHinglish / Hindi Speech-to-Text"]
+    subgraph AWS["AWS Cloud Services (ap-southeast-2)"]
+        S3[("Amazon S3\nRaw Videos · Keyframes · Recipe JSON")]
+        DDB[("Amazon DynamoDB\nAndaazSeJobs State & Gallery")]
+        Transcribe["Amazon Transcribe\nHinglish Timestamped Speech"]
     end
 
-    subgraph Models["Multimodal LLM Inference"]
-        Gem["Gemini 3.5 Flash Lite\n(Active: MODEL_PROVIDER=gemini)"]
-        Bed["Amazon Bedrock Nova Pro\n(Supported: MODEL_PROVIDER=bedrock)"]
+    subgraph Models["Provider-Agnostic Multimodal LLM Layer"]
+        Gemini["Gemini 3.5 Flash Lite (Active)"]
+        Bedrock["Amazon Bedrock Nova Pro (Switchable)"]
     end
 
-    UI -->|Upload / Poll Status| Router
-    WS -->|Fetch / Edit Ingredients / Delete| Router
-    CA -->|Ask Question + Step| Router
+    UI --> API
+    Workspace --> API
+    Chat --> API
+    Gallery --> API
 
-    Router --> Orch
-    Router --> A4
-    Router <--> S3
-    Router <--> DDB
+    API --> S3
+    API --> DDB
+    API --> Orchestrator
+    API --> CookAlong
 
-    Orch --> S3
-    Orch --> DDB
-    Orch --> TR
-    Orch --> FF
-    Orch --> A1 --> A2 --> A3
-    A2 --> Norm
-    A3 --> Norm
+    Orchestrator --> Transcribe
+    Orchestrator --> Extractor
+    Orchestrator --> FFmpeg
+    FFmpeg --> S3
+    Orchestrator --> Vision
+    Orchestrator --> Synth
 
-    A1 & A2 & A3 & A4 --> ClientFactory
-    ClientFactory -->|Active| Gem
-    ClientFactory -.->|Switchable| Bed
+    Extractor --> Models
+    Vision --> Models
+    Synth --> Models
+    CookAlong --> Models
+    Vision -. "Keyframes" .-> S3
+    Synth --> S3
+    Orchestrator --> DDB
 ```
 
 ---
 
-## End-to-End Processing Pipeline
+## End-to-End Pipeline Flow
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User
-    participant FE as Next.js Frontend
-    participant BE as FastAPI Backend
+    participant Next as Next.js Frontend
+    participant API as FastAPI + Strands
     participant S3 as Amazon S3
     participant DDB as Amazon DynamoDB
     participant TR as Amazon Transcribe
-    participant FF as FFmpeg
-    participant LLM as Strands Agents + Vision LLM
+    participant LLM as Multimodal LLM (Gemini / Bedrock)
 
-    User->>FE: Upload cooking video + dish hint
-    FE->>BE: POST /api/jobs/upload
-    BE->>S3: Store raw video
-    BE->>DDB: Create job record (QUEUED / UPLOADING)
-    BE-->>FE: Return { job_id, stage }
+    User->>Next: Upload Hinglish cooking video
+    Next->>API: POST /api/jobs/upload
+    API->>S3: Upload raw video (videos/)
+    API->>DDB: Create job record (UPLOADED)
+    API-->>Next: Return job_id (live stepper starts polling)
 
-    loop Live Pipeline Polling
-        FE->>BE: GET /api/jobs/{job_id}/status
-        BE->>DDB: Read stage, progress %, logs
-        BE-->>FE: Return JobStatusResponse
-    end
+    API->>TR: Start Hinglish transcription job
+    TR-->>API: Timestamped transcript segments
+    API->>DDB: Update stage (TRANSCRIBED)
 
-    BE->>TR: Transcribe Hindi / Hinglish audio with timestamps
-    TR-->>BE: Timestamped transcript segments
-    BE->>LLM: Cue Extractor Agent (identify vague measures & tips)
-    LLM-->>BE: Structured candidate cues
-    BE->>FF: Extract 3-frame micro-bursts around each cue timestamp
-    FF-->>BE: Before / exact / after frames
-    BE->>S3: Upload keyframe bursts
-    BE->>LLM: Vision Calibrator Agent (inspect frames + captions)
-    LLM-->>BE: Calibrated measurements + confidence scores
-    BE->>LLM: Recipe Synthesizer Agent (ingredients, steps, checkpoints)
-    LLM-->>BE: Complete RecipeArtifact JSON
-    BE->>S3: Save recipes/{job_id}.json
-    BE->>DDB: Mark COMPLETED + recipe pointer
+    API->>LLM: Cue Extractor flags vague quantities & visual cues
+    API->>API: FFmpeg extracts 3-frame micro-bursts per cue
+    API->>S3: Upload keyframes (frames/)
+    API->>LLM: Vision Calibrator inspects micro-bursts & estimates measures
+    API->>LLM: Recipe Synthesizer builds calibrated steps & checkpoints
 
-    User->>FE: Open Recipe Workspace
-    FE->>BE: GET /api/recipes/{job_id}
-    BE->>S3: Load JSON + refresh presigned URLs
-    BE-->>FE: Render Player, Decoder, Scaler & Steps
+    API->>S3: Save recipe artifact (recipes/{job_id}.json)
+    API->>DDB: Mark job READY (progress_percent = 100)
+    Next->>API: Fetch workspace & render Recipe + Decoder
 
-    User->>FE: Adjust ingredient quantity
-    FE->>BE: PATCH /api/recipes/{job_id}/ingredients/{index}
-    BE->>S3: Optimistic ETag JSON update
-    BE->>DDB: Update recipe pointer
-    BE-->>FE: Synced RecipeArtifact
+    User->>Next: Ask question in Cook-Along (current_step)
+    Next->>API: POST /api/recipes/{job_id}/ask
+    API->>LLM: Ground answer on full transcript + recipe artifact
+    LLM-->>API: Timestamped answer or General guidance
+    API-->>Next: Display reply with clickable MM:SS jump button
 ```
 
 ---
 
-## Multi-Agent & Normalization Layer
+## Live AWS Deployment Proof (`ap-southeast-2`)
 
-| Component | Responsibility |
-| :--- | :--- |
-| **Cue Extractor Agent** | Scans timestamped Hinglish transcripts to locate vague quantities (*"thoda sa"*, *"ek katori"*), visual doneness states, and technique warnings. |
-| **Vision Calibrator Agent** | Evaluates 3-frame FFmpeg micro-bursts (and any burned-in captions) to estimate concrete measurements, assign confidence levels, and explain uncertainty. |
-| **Recipe Synthesizer Agent** | Compiles deduplicated calibrated ingredients, ordered steps with heat levels/durations, and visual/sensory checkpoints with rookie-mistake warnings. |
-| **Cook-Along Agent** | Answers real-time cooking questions grounded in the recipe JSON, current step, and transcript, returning a clickable `referenced_timestamp_sec`. |
-| **English & Phonetic Normalizer** | Standardizes kitchen units, ASCII fractions, Romanized culinary terms, and phonetic/spelling ingredient deduplication (e.g., `"Besil"` → `"Basil"`, `"Origano"` → `"Oregano"`). |
+| Amazon S3 (`recipes/` JSON Artifacts) | Amazon DynamoDB (`AndaazSeJobs` Live Pipeline State) |
+| :---: | :---: |
+| ![Amazon S3 Recipe Artifacts](docs/screenshots/s3-recipes.png) | ![Amazon DynamoDB Jobs Table](docs/screenshots/dynamodb-jobs.png) |
 
 ---
 
 ## Tech Stack
 
-* **Frontend:** Next.js 16 (App Router), React, TypeScript, Tailwind CSS, Lucide React
-* **Backend:** Python 3.12, FastAPI, Pydantic v2, Uvicorn, Boto3, FFmpeg / FFprobe
-* **AWS Services:** Amazon S3, Amazon DynamoDB, Amazon Transcribe, AWS Strands Agents
-* **Model Layer:** Provider-agnostic client supporting **Gemini 3.5 Flash Lite** (currently active via `MODEL_PROVIDER=gemini`) and **Amazon Bedrock Nova Pro** (`amazon.nova-pro-v1:0`, switchable via `MODEL_PROVIDER=bedrock`)
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js, React, TypeScript, Tailwind CSS |
+| **Backend & Media** | FastAPI, Python, Pydantic, FFmpeg / FFprobe |
+| **Agent Orchestration** | AWS Strands Agents (Cue Extractor, Vision Calibrator, Recipe Synthesizer, Cook-Along Agent) |
+| **AWS Services (`ap-southeast-2`)** | Amazon S3 (`andaaz-se-media-sn24-2026`), Amazon DynamoDB (`AndaazSeJobs`), Amazon Transcribe |
+| **Multimodal AI Layer** | Gemini 3.5 Flash Lite *(active live deployment)* & Amazon Bedrock Nova Pro *(provider-agnostic switchable config)* |
 
 ---
 
-## API Reference
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health check, active AWS region, and configured model metadata. |
-| `POST` | `/api/jobs/upload` | Upload a cooking video (`multipart/form-data`) with optional `dish_hint` and `cook_name`. |
-| `POST` | `/api/jobs/demo` | Load (or live-rerun) the built-in *Gajar Ka Halwa* sample recipe. |
-| `GET` | `/api/jobs/{job_id}/status` | Poll real-time job stage, progress percentage, stage logs, and `recipe_ready` flag. |
-| `GET` | `/api/recipes` | List all decoded recipes stored in DynamoDB. |
-| `GET` | `/api/recipes/{job_id}` | Fetch a full `RecipeArtifact` with freshly signed S3 URLs for video and evidence frames. |
-| `PATCH` | `/api/recipes/{job_id}/cues/{cue_id}` | Override and confirm a decoded cue value, synced to S3 (ETag-checked) and linked ingredients. |
-| `PATCH` | `/api/recipes/{job_id}/ingredients/{index}` | Override *any* calibrated ingredient quantity, persisted to S3/DynamoDB and synced to any linked cue. |
-| `POST` | `/api/recipes/{job_id}/ask` | Ask the step-aware Cook-Along assistant a question grounded in the recipe and transcript. |
-| `DELETE` | `/api/recipes/{job_id}` | Delete recipe media/JSON objects from S3 and remove the job record from DynamoDB. |
-
----
-
-## Project Structure
+## Repository Structure
 
 ```text
 jubilant-palm-tree/
 ├── backend/
 │   ├── app/
-│   │   ├── agents/
-│   │   │   ├── bedrock_client.py         # Provider-agnostic model router (Gemini / Bedrock)
-│   │   │   ├── cue_extractor_agent.py    # Vague Hinglish cue detection
-│   │   │   ├── vision_calibrator_agent.py# Multimodal frame calibration
-│   │   │   ├── recipe_synthesizer_agent.py# Structured recipe & checkpoint synthesis
-│   │   │   ├── cook_along_agent.py       # Grounded step-aware Q&A
-│   │   │   ├── english.py                # Unit normalization & phonetic ingredient dedup
-│   │   │   └── measurements.py           # Fraction & culinary alias parsing
-│   │   ├── models/schemas.py             # Pydantic data models
-│   │   ├── routers/                      # FastAPI routes (jobs.py, recipes.py)
-│   │   ├── services/                     # S3, DynamoDB, Transcribe, FFmpeg, Orchestrator, Store
-│   │   ├── config.py                     # Environment settings
-│   │   └── main.py                       # FastAPI app entrypoint
-│   └── tests/                            # Pytest suite
-└── frontend/
-    └── src/
-        ├── app/
-        │   ├── page.tsx                  # Landing page, Uploader & Family Recipe Gallery
-        │   └── recipes/[id]/             # Recipe workspace page & styles
-        ├── components/                   # VideoPlayerSync, AndaazDecoderPanel, IngredientScaler,
-        │                                 # RecipeSteps, CookAlongDrawer, DeleteRecipeButton
-        ├── lib/                          # API client (api.ts), display helpers, mock data
-        └── types/recipe.ts               # Shared TypeScript interfaces
+│   │   ├── agents/          # AWS Strands agents (cue extractor, vision calibrator, synthesizer, cook_along_agent.py)
+│   │   ├── models/          # Pydantic schemas for jobs, cues, recipes, and Q&A
+│   │   ├── routers/         # FastAPI endpoints (jobs.py, recipes.py, health)
+│   │   ├── services/        # S3, DynamoDB, Amazon Transcribe, and FFmpeg helpers
+│   │   └── main.py          # FastAPI entrypoint
+│   └── tests/               # Backend unit and integration tests
+├── frontend/
+│   └── src/
+│       ├── app/             # Next.js App Router pages & layout
+│       └── components/      # PipelineStepper, Andaaz Decoder, Transcript, Scaler, Cook-Along drawer
+├── docs/
+│   └── screenshots/         # Live AWS S3 and DynamoDB deployment proof
+└── README.md
 ```
+
+---
+
+## Core API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service health and active provider status |
+| `POST` | `/api/jobs/upload` | Upload cooking video to S3 and trigger the async Strands pipeline |
+| `POST` | `/api/jobs/demo` | Load or run a bundled sample recipe job |
+| `GET` | `/api/jobs/{job_id}/status` | Poll live DynamoDB pipeline stage, logs, and progress percentage |
+| `GET` | `/api/recipes` | List all decoded recipes persisted in the family gallery |
+| `GET` | `/api/recipes/{job_id}` | Fetch calibrated recipe JSON, presigned video/frame URLs, and transcript |
+| `PATCH` | `/api/recipes/{job_id}/ingredients` | Persist user `Adjust` overrides back to S3 and DynamoDB |
+| `POST` | `/api/recipes/{job_id}/ask` | Step-aware, transcript-grounded Cook-Along Q&A with timestamp citations |
+| `DELETE` | `/api/recipes/{job_id}` | Remove a saved recipe entry from the gallery |
 
 ---
 
 ## Local Setup & Running
 
 ### Prerequisites
-* **Python 3.12+**
-* **Node.js 20+** & **npm**
-* **FFmpeg** & **FFprobe** available on your system `PATH`
-* **AWS Credentials** with access to your S3 bucket, DynamoDB table, and Amazon Transcribe
-* **Gemini API Key** (for `MODEL_PROVIDER=gemini`) or **Amazon Bedrock Nova Pro** model access (for `MODEL_PROVIDER=bedrock`)
+* **Python 3.11+** and **Node.js 20+**
+* **FFmpeg** and **FFprobe** installed on your `PATH`
+* An **AWS account** with credentials configured (`aws configure` or environment variables) plus:
+  * An **Amazon S3** bucket in `ap-southeast-2`
+  * An **Amazon DynamoDB** table named `AndaazSeJobs` (partition key `job_id` as String)
+  * IAM permissions for S3, DynamoDB, and Amazon Transcribe (plus Bedrock if using `MODEL_PROVIDER=bedrock`)
+* A **Gemini API key** (for `MODEL_PROVIDER=gemini`)
 
-### 1. Clone the Repository
-```bash
-git clone [https://github.com/Nilanjan-22/jubilant-palm-tree.git](https://github.com/Nilanjan-22/jubilant-palm-tree.git)
-cd jubilant-palm-tree
-```
+### 1. Configure Environment Variables
 
-### 2. Configure Environment Variables
+Create `backend/.env`:
 
-Create `backend/.env` (never commit secrets):
 ```env
-AWS_REGION=us-east-1
+AWS_REGION=ap-southeast-2
 S3_BUCKET=your-s3-bucket-name
 DYNAMODB_TABLE=AndaazSeJobs
 
-# Active model provider: "gemini" or "bedrock"
+# Active provider: "gemini" or "bedrock"
 MODEL_PROVIDER=gemini
 GEMINI_API_KEY=your-gemini-api-key
 GEMINI_MODEL_ID=gemini-3.5-flash-lite
-BEDROCK_MODEL_ID=amazon.nova-pro-v1:0
+BEDROCK_MODEL_ID=us.amazon.nova-pro-v1:0
 ```
 
-Create `frontend/.env.local`:
+Create `frontend/.env.local` (if overriding the default local API URL):
+
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-NEXT_PUBLIC_MOCK_MODE=false
+NEXT_PUBLIC_API_BASE_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
 ```
 
-### 3. Run the Backend
+### 2. Run the Backend
+
 ```bash
 python -m venv .venv
-# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
-# Windows (Git Bash):   source .venv/Scripts/activate
-# macOS / Linux:        source .venv/bin/activate
-
+source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
 pip install -r backend/requirements.txt
+
 cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
-Verify the API is running:
+Run backend tests:
+
 ```bash
-curl [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
+pytest backend/tests -v
 ```
 
-### 4. Run the Frontend
-In a second terminal:
+### 3. Run the Frontend
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
-
-### 5. Run Tests & Type Checks
-```bash
-# Backend unit tests
-pytest backend/tests -v
-
-# Frontend TypeScript check
-cd frontend && npx tsc --noEmit
-```
+Open [http://localhost:3000](http://localhost:3000) to upload a cooking video or explore decoded recipes.
 
 ---
 
-## Team & Hackathon Disclosure
+## Built With AI Transparency
 
-* **Built by:** Shreelekha Adhikary & Nilanjan De (`Nilanjan-22`) for **AWS Winter Hacks (Dec 17–20, 2026)**.
-* **AI Coding Tools Used:** Gemini and ChatGPT/Codex were used during development for architecture brainstorming, code generation, debugging, and documentation review. All cloud infrastructure, integration testing, and final code verification were performed by the team.
+Architecture planning, debugging, and iterative development were accelerated with AI coding assistants alongside hands-on engineering, testing, and AWS cloud integration by the team.
+
+---
+
+## Team
+
+Built for **AWS Winter Hacks 2026** by **Shreelekha Adhikary** and **Nilanjan De**.
